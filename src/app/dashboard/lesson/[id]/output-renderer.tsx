@@ -1,78 +1,66 @@
 "use client"
+
+import { useEffect, useState } from "react"
+import { Edit, Eye, Loader2, RefreshCw, Save, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Textarea } from "@/components/ui/textarea"
 import { toast } from "@/hooks/use-toast"
-import { Sparkles, Loader2, Edit, Eye } from "lucide-react"
-import { OUTPUT_TYPES, formatRelativeTime } from "@/lib/utils"
+import { ALL_OUTPUT_TYPES, formatRelativeTime } from "@/lib/utils"
 import { RenderedContent } from "./rendered-content"
-
-type OutputType = 'rpp' | 'slide' | 'soal' | 'lks' | 'rubrik' | 'media' | 'remedial' | 'enrichment'
-
-interface LessonOutput {
-  id: string
-  type: OutputType
-  content: any
-  version: number
-  created_at: string
-}
-
-interface Lesson {
-  id: string
-  subject: string
-  grade: string
-  topic: string
-  curriculum: string | null
-  standard: string | null
-  created_at: string
-  lesson_outputs: LessonOutput[]
-}
+import type { LessonOutput, OutputType } from "./page"
 
 interface OutputRendererProps {
-  lesson: Lesson
   outputType: OutputType
   output: LessonOutput | undefined
   onGenerate: () => void
   isGenerating: boolean
-  editMode: boolean
-  setEditMode: (v: boolean) => void
-  editedContent: string
-  setEditedContent: (v: string) => void
+  onSave: (content: unknown) => void
+  isSaving: boolean
 }
 
-export function OutputRenderer({ 
-  lesson, 
-  outputType, 
-  output, 
-  onGenerate, 
+export function OutputRenderer({
+  outputType,
+  output,
+  onGenerate,
   isGenerating,
-  editMode,
-  setEditMode,
-  editedContent,
-  setEditedContent,
+  onSave,
+  isSaving,
 }: OutputRendererProps) {
-  const outputTypeInfo = OUTPUT_TYPES.find(t => t.value === outputType)
-  const hasOutput = !!output
-  const contentJson = hasOutput ? JSON.stringify(output.content, null, 2) : ''
+  const [isEditing, setIsEditing] = useState(false)
+  const [draft, setDraft] = useState("")
+  const [error, setError] = useState("")
 
-  if (!hasOutput) {
+  const outputTypeInfo = ALL_OUTPUT_TYPES.find((t) => t.value === outputType)
+
+  useEffect(() => {
+    setIsEditing(false)
+    setDraft("")
+    setError("")
+  }, [output?.id, outputType])
+
+  if (!output) {
     return (
       <Card>
         <CardContent className="py-12 text-center">
-          <Sparkles className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-          <h3 className="text-lg font-medium mb-2">Belum ada {outputTypeInfo?.label}</h3>
-          <p className="text-muted-foreground mb-4">
-            Klik tombol di bawah untuk generate dengan AI
+          <div className="mx-auto mb-4 grid h-14 w-14 place-items-center rounded-2xl bg-blue-50 text-blue-700">
+            <Sparkles className="h-7 w-7" />
+          </div>
+          <h3 className="mb-1 text-lg font-bold text-slate-900">
+            Belum ada {outputTypeInfo?.label}
+          </h3>
+          <p className="mb-4 text-sm text-slate-600">
+            Klik tombol di bawah untuk membuat dengan AI.
           </p>
-          <Button onClick={onGenerate} disabled={isGenerating} className="w-full sm:w-auto">
+          <Button onClick={onGenerate} disabled={isGenerating} className="w-full gap-2 sm:w-auto">
             {isGenerating ? (
               <>
-                <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                <Loader2 className="h-4 w-4 animate-spin" />
                 Menghasilkan...
               </>
             ) : (
               <>
-                <Sparkles className="h-4 w-4 mr-2" />
+                <Sparkles className="h-4 w-4" />
                 Generate {outputTypeInfo?.label}
               </>
             )}
@@ -82,43 +70,87 @@ export function OutputRenderer({
     )
   }
 
+  const handleStartEdit = () => {
+    setDraft(JSON.stringify(output.content, null, 2))
+    setError("")
+    setIsEditing(true)
+  }
+
+  const handleSave = () => {
+    try {
+      const parsed = JSON.parse(draft)
+      setError("")
+      onSave(parsed)
+      setIsEditing(false)
+    } catch {
+      setError("JSON tidak valid. Periksa tanda kurung dan koma.")
+    }
+  }
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex items-center gap-2">
-          <span className="text-sm text-muted-foreground">
-            v{output.version} • {formatRelativeTime(output.created_at)}
-          </span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => { setEditedContent(contentJson); setEditMode(true); }}>
-            <Edit className="h-4 w-4 mr-1" />
-            Edit JSON
-          </Button>
-          <Button variant="outline" size="sm" onClick={() => { setEditMode(false); setEditedContent(""); }}>
-            <Eye className="h-4 w-4 mr-1" />
-            Lihat Render
-          </Button>
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm text-slate-500">
+          v{output.version} • diperbarui {formatRelativeTime(output.created_at)}
+        </span>
+        <div className="flex flex-wrap items-center gap-2">
+          {isEditing ? (
+            <>
+              <Button variant="outline" size="sm" onClick={() => setIsEditing(false)} className="gap-1">
+                <Eye className="h-4 w-4" />
+                Lihat Render
+              </Button>
+              <Button size="sm" onClick={handleSave} disabled={isSaving} className="gap-1">
+                {isSaving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                Simpan
+              </Button>
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="sm" onClick={handleStartEdit} className="gap-1">
+                <Edit className="h-4 w-4" />
+                Edit JSON
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onGenerate}
+                disabled={isGenerating}
+                className="gap-1"
+              >
+                {isGenerating ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <RefreshCw className="h-4 w-4" />
+                )}
+                Generate Ulang
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
-      {editMode ? (
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+          {error}
+        </div>
+      )}
+
+      {isEditing ? (
         <Card>
-          <CardHeader>
-            <CardTitle className="text-lg flex items-center justify-between">
-              Edit JSON
-              <Button variant="ghost" size="sm" onClick={() => {
-                try { JSON.parse(editedContent); setEditMode(false); } catch { alert("JSON tidak valid"); }
-              }}>
-                Simpan
-              </Button>
-            </CardTitle>
+          <CardHeader className="pb-3">
+            <CardTitle className="text-base">Editor JSON</CardTitle>
           </CardHeader>
           <CardContent>
             <Textarea
-              value={editedContent}
-              onChange={(e) => setEditedContent(e.target.value)}
-              className="font-mono text-sm h-[500px]"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              className="h-[520px] font-mono text-xs leading-relaxed"
+              spellCheck={false}
               placeholder="Edit JSON di sini..."
             />
           </CardContent>

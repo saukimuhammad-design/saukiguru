@@ -53,6 +53,11 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        # NEXT_PUBLIC_* harus tersedia saat build karena di-inline ke bundle browser.
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
     container_name: guruapp-app
     environment:
       # Supabase Cloud (RECOMMENDED - setup at supabase.com)
@@ -64,6 +69,9 @@ services:
       OPENAI_API_KEY: ${OPENAI_API_KEY:-ollama}
       OPENAI_BASE_URL: ${OPENAI_BASE_URL:-http://ollama:11434/v1}
       MODEL_NAME: ${MODEL_NAME:-llama3.1:8b}
+      OPENAI_MODEL_FAST: ${OPENAI_MODEL_FAST:-}
+      OPENAI_MODEL_SMART: ${OPENAI_MODEL_SMART:-}
+      OPENAI_MODEL_CHEAP: ${OPENAI_MODEL_CHEAP:-}
 
       # App
       NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:-http://localhost:3000}
@@ -71,10 +79,10 @@ services:
     ports:
       - "3000:3000"
     depends_on:
-      minio:
-        condition: service_healthy
-      ollama:
-        condition: service_healthy
+      # Jangan tunggu healthcheck: app tetap bisa jalan dengan Supabase Cloud
+      # dan penyedia AI eksternal (Enrai/OpenAI) tanpa MinIO/Ollama.
+      - minio
+      - ollama
     networks:
       - guruapp-network
     restart: unless-stopped

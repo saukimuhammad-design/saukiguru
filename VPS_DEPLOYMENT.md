@@ -51,9 +51,12 @@ chmod +x deploy-vps.sh
 ```bash
 ssh root@YOUR_VPS_IP
 cd /opt/guruapp/guru-app
-nano .env.production
+nano .env
 # Fill in Supabase keys from step 2
-docker-compose restart app
+
+# NEXT_PUBLIC_* dibaca saat build, jadi rebuild setelah mengubah .env:
+docker-compose build --no-cache app
+docker-compose up -d app
 ```
 
 ### 5. Access
@@ -111,6 +114,9 @@ git pull
 docker-compose build --no-cache app
 docker-compose up -d app
 
+# Catatan: `.env` adalah file yang dibaca docker compose.
+# `.env.production.example` hanya template; salin ke `.env` jika belum ada.
+
 # Backup database
 docker-compose exec postgres pg_dump -U guruapp guruapp > backup.sql
 
@@ -128,7 +134,7 @@ docker stats
 ### App won't start
 ```bash
 docker-compose logs app
-# Check .env.production has correct Supabase keys
+# Check .env has correct Supabase keys
 ```
 
 ### Ollama slow / OOM
@@ -154,7 +160,7 @@ docker-compose logs app
 ├── guru-app/
 │   ├── docker-compose.yml
 │   ├── Dockerfile
-│   ├── .env.production          # Your secrets
+│   ├── .env                     # Your secrets (dibaca docker compose)
 │   ├── nginx/
 │   │   └── nginx.conf
 │   ├── certbot/
@@ -172,7 +178,7 @@ docker-compose logs app
 
 ## Security Checklist
 
-- [ ] Change all default passwords in `.env.production`
+- [ ] Change all default passwords in `.env`
 - [ ] Restrict SSH: `PermitRootLogin prohibit-password` + SSH keys only
 - [ ] Firewall: `ufw allow 22/tcp && ufw allow 80/tcp && ufw allow 443/tcp && ufw enable`
 - [ ] Fail2ban: `apt install fail2ban && systemctl enable --now fail2ban`

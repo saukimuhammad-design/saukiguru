@@ -7,7 +7,7 @@ export async function POST(req: NextRequest) {
     const { email, password } = await req.json()
 
     if (!email || !password) {
-      return NextResponse.json({ error: 'Email and password required' }, { status: 400 })
+      return NextResponse.json({ error: 'Email dan password wajib diisi' }, { status: 400 })
     }
 
     const { data, error } = await supabase.auth.signInWithPassword({
@@ -15,12 +15,14 @@ export async function POST(req: NextRequest) {
       password,
     })
 
-    if (error) throw error
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 401 })
+    }
 
     return NextResponse.json({ user: data.user, session: data.session })
   } catch (error) {
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Login failed' },
+      { error: error instanceof Error ? error.message : 'Login gagal' },
       { status: 500 }
     )
   }

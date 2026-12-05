@@ -183,14 +183,17 @@ guru-app/
 4. Update database enum di `supabase/schema.sql` (run migration)
 
 ### Ganti Model AI
-```typescript
-// src/lib/openai.ts
-export const MODELS = {
-  fast: 'gpt-4o-mini',      // Default: cepat, murah
-  smart: 'gpt-4o',          // Lebih cerdas
-  cheap: 'gpt-3.5-turbo',   // Termurah
-} as const
+Atur lewat environment variables (tanpa ubah kode):
+```env
+# Model untuk semua tingkat (cocok untuk Ollama/self-host)
+MODEL_NAME=llama3.1:8b
+
+# Opsional: timpa per tingkat
+OPENAI_MODEL_FAST=llama3.1:8b
+OPENAI_MODEL_SMART=llama3.1:8b
+OPENAI_MODEL_CHEAP=llama3.1:8b
 ```
+Default mengikuti endpoint: Enrai → `Chatgpt`/`GLM`, OpenAI → `gpt-4o-mini`/`gpt-4o`/`gpt-3.5-turbo`.
 
 ### Styling
 - Tailwind CSS + CSS Variables (shadcn/ui style)

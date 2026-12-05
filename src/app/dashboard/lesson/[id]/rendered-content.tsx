@@ -3,10 +3,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { 
   Sparkles, Loader2, Edit, Eye
 } from "lucide-react"
-import { OUTPUT_TYPES, formatRelativeTime } from "@/lib/utils"
+import { ALL_OUTPUT_TYPES, formatRelativeTime } from "@/lib/utils"
 import { cn } from "@/lib/utils"
 
-type OutputType = 'rpp' | 'slide' | 'soal' | 'lks' | 'rubrik' | 'media' | 'remedial' | 'enrichment'
+type OutputType = (typeof ALL_OUTPUT_TYPES)[number]["value"]
 
 export function RenderedContent({ content, outputType }: { content: any; outputType: OutputType }) {
   if (!content) return <div className="text-muted-foreground">Kosong</div>
@@ -29,7 +29,7 @@ export function RenderedContent({ content, outputType }: { content: any; outputT
     case 'enrichment':
       return <EnrichmentRenderer content={content} />
     default:
-      return <pre className="bg-muted p-4 rounded overflow-x-auto text-sm">{JSON.stringify(content, null, 2)}</pre>
+      return <AdminDocumentRenderer content={content} />
   }
 }
 
@@ -407,6 +407,118 @@ function EnrichmentRenderer({ content }: { content: any }) {
             <div><h4 className="font-medium mb-2">Penilaian: {content.program.assessment}</h4></div>
           </CardContent>
         </Card>
+      )}
+    </div>
+  )
+}
+
+function humanizeKey(key: string) {
+  return key
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z])([A-Z])/g, '$1 $2')
+    .replace(/^\w/, (c) => c.toUpperCase())
+}
+
+/**
+ * Renderer untuk dokumen perangkat administrasi dengan format seragam:
+ * { title, metadata, sections: [{ title, content, table }], notes }
+ */
+function AdminDocumentRenderer({ content }: { content: any }) {
+  const sections = Array.isArray(content?.sections) ? content.sections : []
+  const metadata =
+    content?.metadata && typeof content.metadata === 'object' ? content.metadata : null
+  const title = content?.title || 'Dokumen'
+  const notes = content?.notes
+
+  if (sections.length === 0 && !metadata && !notes) {
+    return (
+      <pre className="overflow-x-auto rounded-xl bg-slate-900 p-4 text-xs text-slate-100">
+        {JSON.stringify(content, null, 2)}
+      </pre>
+    )
+  }
+
+  const metadataEntries = metadata
+    ? Object.entries(metadata).filter(([, value]) => value !== null && value !== undefined && value !== '')
+    : []
+
+  return (
+    <div className="space-y-4">
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-xl text-slate-900">{title}</CardTitle>
+        </CardHeader>
+        {metadataEntries.length > 0 && (
+          <CardContent>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {metadataEntries.map(([key, value]) => (
+                <div
+                  key={key}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-slate-50 px-3 py-2 text-sm"
+                >
+                  <span className="text-slate-500">{humanizeKey(key)}</span>
+                  <span className="text-right font-medium text-slate-800">{String(value)}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        )}
+      </Card>
+
+      {sections.map((section: any, i: number) => (
+        <Card key={i}>
+          <CardHeader className="pb-2">
+            <CardTitle className="text-base text-slate-900">
+              {section?.title || `Bagian ${i + 1}`}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {section?.content && (
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-slate-700">
+                {section.content}
+              </p>
+            )}
+            {section?.table && Array.isArray(section.table.columns) && (
+              <div className="overflow-x-auto rounded-xl border border-slate-200">
+                <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="bg-slate-100">
+                      {section.table.columns.map((col: string, j: number) => (
+                        <th
+                          key={j}
+                          className="border-b border-slate-200 px-3 py-2 font-semibold text-slate-700"
+                        >
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(section.table.rows ?? []).map((row: any, r: number) => (
+                      <tr key={r} className={r % 2 === 0 ? 'bg-white' : 'bg-slate-50/60'}>
+                        {(Array.isArray(row) ? row : []).map((cell: any, c: number) => (
+                          <td
+                            key={c}
+                            className="border-b border-slate-100 px-3 py-2 align-top text-slate-700"
+                          >
+                            {String(cell ?? '')}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      ))}
+
+      {notes && (
+        <div className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-800">
+          <strong>Catatan: </strong>
+          {notes}
+        </div>
       )}
     </div>
   )

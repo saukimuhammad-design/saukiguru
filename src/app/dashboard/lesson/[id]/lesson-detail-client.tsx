@@ -1,155 +1,226 @@
 "use client"
-import { useState } from "react"
+
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-import { 
-  ArrowLeft, Loader2, Download, Copy, 
-  FileText, Presentation, HelpCircle, 
-  Clipboard, CheckSquare, Image, 
-  RotateCcw, Star, Sparkles, 
-  Edit, Trash2, Eye, MoreHorizontal
+import {
+  ArrowLeft,
+  Award,
+  Book,
+  Briefcase,
+  CalendarDays,
+  CalendarRange,
+  CheckSquare,
+  Clipboard,
+  ClipboardList,
+  Copy,
+  Download,
+  FileCheck,
+  FileText,
+  Folder,
+  HelpCircle,
+  Image as ImageIcon,
+  Layers,
+  List,
+  Loader2,
+  Presentation,
+  RotateCcw,
+  Route,
+  Star,
+  Trash2,
 } from "lucide-react"
-import { OUTPUT_TYPES } from "@/lib/utils"
-import { cn } from "@/lib/utils"
+import { AppHeader } from "@/components/app-header"
+import { Button } from "@/components/ui/button"
+import { ALL_OUTPUT_TYPES, OUTPUT_GROUPS, cn, formatRelativeTime } from "@/lib/utils"
 import { OutputRenderer } from "./output-renderer"
-import { UseMutationResult } from "@tanstack/react-query"
+import type { Lesson, LessonOutput, OutputType } from "./page"
 
-interface Lesson {
-  id: string
-  subject: string
-  grade: string
-  topic: string
-  curriculum: string | null
-  standard: string | null
-  created_at: string
-  lesson_outputs: LessonOutput[]
-}
-
-interface LessonOutput {
-  id: string
-  type: OutputType
-  content: any
-  version: number
-  created_at: string
-}
-
-type OutputType = 'rpp' | 'slide' | 'soal' | 'lks' | 'rubrik' | 'media' | 'remedial' | 'enrichment'
+const ICONS = {
+  "file-text": FileText,
+  presentation: Presentation,
+  "help-circle": HelpCircle,
+  clipboard: Clipboard,
+  "check-square": CheckSquare,
+  image: ImageIcon,
+  "rotate-ccw": RotateCcw,
+  star: Star,
+  list: List,
+  route: Route,
+  "calendar-range": CalendarRange,
+  "calendar-days": CalendarDays,
+  layers: Layers,
+  book: Book,
+  "clipboard-list": ClipboardList,
+  "file-check": FileCheck,
+  award: Award,
+  briefcase: Briefcase,
+  folder: Folder,
+} as const
 
 interface LessonDetailClientProps {
   lesson: Lesson
   activeOutput: OutputType
-  setActiveOutput: (v: OutputType) => void
-  outputs: LessonOutput[]
+  setActiveOutput: (value: OutputType) => void
+  latestOutputs: Map<OutputType, LessonOutput>
   currentOutput: LessonOutput | undefined
-  generateMutation: UseMutationResult<any, Error, OutputType, unknown>
-  deleteMutation: UseMutationResult<any, Error, void, unknown>
-  handleGenerate: (type: OutputType) => void
-  handleExport: (type: 'json' | 'txt' | 'md') => void
-  handleCopy: () => void
-  editMode: boolean
-  setEditMode: (v: boolean) => void
-  editedContent: string
-  setEditedContent: (v: string) => void
+  onGenerate: (type: OutputType) => void
+  isGenerating: boolean
+  onSave: (content: unknown) => void
+  isSaving: boolean
+  onDelete: () => void
+  isDeleting: boolean
+  onExport: (format: "json" | "md") => void
+  onCopy: () => void
 }
 
 export function LessonDetailClient({
   lesson,
   activeOutput,
   setActiveOutput,
-  outputs,
+  latestOutputs,
   currentOutput,
-  generateMutation,
-  deleteMutation,
-  handleGenerate,
-  handleExport,
-  handleCopy,
-  editMode,
-  setEditMode,
-  editedContent,
-  setEditedContent,
+  onGenerate,
+  isGenerating,
+  onSave,
+  isSaving,
+  onDelete,
+  isDeleting,
+  onExport,
+  onCopy,
 }: LessonDetailClientProps) {
+  const activeMeta = ALL_OUTPUT_TYPES.find((t) => t.value === activeOutput)
+  const activeGroup = OUTPUT_GROUPS.find((g) =>
+    (g.values as readonly string[]).includes(activeOutput)
+  )
+
   return (
-    <div className="min-h-screen bg-muted/30">
-      <header className="border-b bg-background/95 backdrop-blur sticky top-0 z-50">
-        <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-4">
-            <Link href="/dashboard" className="text-muted-foreground hover:text-foreground">
-              <ArrowLeft className="h-5 w-5" />
+    <div className="min-h-screen bg-slate-50">
+      <AppHeader />
+
+      <div className="border-b border-slate-200 bg-white">
+        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <Link
+              href="/dashboard/lessons"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100"
+              aria-label="Kembali ke daftar lesson"
+            >
+              <ArrowLeft className="h-4 w-4" />
             </Link>
-            <div>
-              <h1 className="font-bold text-lg">{lesson.topic}</h1>
-              <p className="text-sm text-muted-foreground">
-                {lesson.subject} • {lesson.grade} • {lesson.curriculum?.toUpperCase()}
+            <div className="min-w-0">
+              <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
+                {lesson.topic}
+              </h1>
+              <p className="truncate text-xs text-slate-500 sm:text-sm">
+                {lesson.subject} • {lesson.grade}
+                {lesson.semester ? ` • ${lesson.semester}` : ""}
+                {lesson.academic_year ? ` • ${lesson.academic_year}` : ""}
+                {lesson.curriculum ? ` • ${lesson.curriculum.toUpperCase()}` : ""} •{" "}
+                {formatRelativeTime(lesson.created_at)}
               </p>
             </div>
           </div>
+
           <div className="flex items-center gap-2">
-            <Button variant="outline" size="sm" onClick={handleCopy}>
-              <Copy className="h-4 w-4 mr-1" />
-              Copy JSON
+            <Button variant="outline" size="sm" onClick={onCopy} className="gap-1">
+              <Copy className="h-4 w-4" />
+              <span className="hidden sm:inline">Copy JSON</span>
             </Button>
-            <Button variant="outline" size="sm" onClick={() => handleExport('json')}>
-              <Download className="h-4 w-4 mr-1" />
-              Export
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onExport("json")}
+              className="gap-1"
+              disabled={!currentOutput}
+            >
+              <Download className="h-4 w-4" />
+              <span className="hidden sm:inline">Export</span>
             </Button>
-            <Button variant="ghost" size="sm" onClick={() => deleteMutation.mutate()} disabled={deleteMutation.isPending}>
-              <Trash2 className="h-4 w-4 text-destructive" />
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={onDelete}
+              disabled={isDeleting}
+              className="text-red-600 hover:bg-red-50 hover:text-red-700"
+              aria-label="Hapus lesson"
+            >
+              {isDeleting ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Trash2 className="h-4 w-4" />
+              )}
             </Button>
           </div>
         </div>
-      </header>
+      </div>
 
-      <main className="container mx-auto px-4 py-6">
-        <div className="mb-6">
-          <Tabs value={activeOutput} onValueChange={setActiveOutput} className="w-full">
-            <TabsList className="grid w-full grid-cols-4 md:grid-cols-8 gap-1">
-              {OUTPUT_TYPES.map((type) => {
-                const Icon = {
-                  'file-text': FileText,
-                  'presentation': Presentation,
-                  'help-circle': HelpCircle,
-                  'clipboard': Clipboard,
-                  'check-square': CheckSquare,
-                  'image': Image,
-                  'rotate-ccw': RotateCcw,
-                  'star': Star,
-                }[type.icon]
-                const hasOutput = outputs.some(o => o.type === type.value)
-                return (
-                  <TabsTrigger 
-                    key={type.value} 
-                    value={type.value} 
-                    className="flex flex-col items-center gap-1 px-2 py-3 text-xs"
-                  >
-                    <Icon className={cn("h-4 w-4", hasOutput && "text-primary")} />
-                    <span className="truncate w-full text-center">{type.label.split(' ')[0]}</span>
-                    {hasOutput && <span className="h-1.5 w-1.5 rounded-full bg-primary" />}
-                  </TabsTrigger>
-                )
-              })}
-            </TabsList>
-          </Tabs>
+      <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">
+        <div className="panel mb-4 space-y-3 p-3">
+          {OUTPUT_GROUPS.map((group) => (
+            <div key={group.title}>
+              <p className="mb-1.5 text-[11px] font-bold uppercase tracking-widest text-slate-500">
+                {group.title}
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {group.values.map((value) => {
+                  const meta = ALL_OUTPUT_TYPES.find((t) => t.value === value)
+                  const Icon = meta ? ICONS[meta.icon as keyof typeof ICONS] ?? FileText : FileText
+                  const active = value === activeOutput
+                  const hasOutput = latestOutputs.has(value as OutputType)
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      onClick={() => setActiveOutput(value as OutputType)}
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition",
+                        active
+                          ? "border-blue-700 bg-blue-700 text-white"
+                          : "border-slate-200 bg-white text-slate-600 hover:border-blue-300 hover:bg-blue-50"
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {meta?.label.split(" (")[0] ?? value}
+                      {hasOutput && (
+                        <span
+                          className={cn(
+                            "h-1.5 w-1.5 rounded-full",
+                            active ? "bg-white" : "bg-blue-700"
+                          )}
+                        />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+          ))}
         </div>
 
-        <Tabs value={activeOutput} onValueChange={setActiveOutput}>
-          {OUTPUT_TYPES.map((type) => (
-            <TabsContent key={type.value} value={type.value} className="pt-4">
-              <OutputRenderer
-                lesson={lesson}
-                outputType={type.value}
-                output={outputs.find(o => o.type === type.value)}
-                onGenerate={() => handleGenerate(type.value)}
-                isGenerating={generateMutation.isPending}
-                editMode={editMode}
-                setEditMode={setEditMode}
-                editedContent={editedContent}
-                setEditedContent={setEditedContent}
-              />
-            </TabsContent>
-          ))}
-        </Tabs>
+        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 className="text-lg font-bold text-slate-900">
+              {activeMeta?.label ?? activeOutput}
+            </h2>
+            <p className="text-xs text-slate-500">
+              {activeGroup?.title ?? "Dokumen"} •{" "}
+              {currentOutput ? "sudah dibuat" : "belum dibuat"}
+            </p>
+          </div>
+          {currentOutput && (
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-600">
+              Versi {currentOutput.version}
+            </span>
+          )}
+        </div>
+
+        <OutputRenderer
+          key={`${activeOutput}-${currentOutput?.id ?? "empty"}`}
+          outputType={activeOutput}
+          output={currentOutput}
+          onGenerate={() => onGenerate(activeOutput)}
+          isGenerating={isGenerating}
+          onSave={onSave}
+          isSaving={isSaving}
+        />
       </main>
     </div>
   )

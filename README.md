@@ -49,8 +49,8 @@ NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
 SUPABASE_SERVICE_ROLE_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...  # Service role key (secret)
 
-# OpenAI
-OPENAI_API_KEY=sk-your-openai-key
+# AI (opsional) — bisa diatur dari menu Pengaturan di aplikasi
+# OPENAI_API_KEY=sk-your-openai-key
 
 # App
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -118,20 +118,30 @@ docker compose up -d --build
 3. Set environment variables
 4. Deploy → Auto SSL, auto deploy on push
 
-## 🤖 AI Lokal (Ollama) - Gratis & Privat
+## 🤖 Layanan AI (Custom / Lokal)
 
-Ganti OpenAI ke model lokal untuk biaya $0 dan data tidak keluar server:
+Layanan AI diatur dari menu **Pengaturan** di aplikasi: pilih penyedia (OpenAI,
+OpenRouter, Groq, DeepSeek, Gemini, Ollama, atau Custom), lalu isi Base URL,
+API key, dan nama model. Tombol **Tes Koneksi** memastikan konfigurasi valid.
+API key disimpan di browser (localStorage), bukan di database.
+
+Contoh memakai Ollama lokal:
 
 ```bash
-# Di VPS dengan Docker Compose
-# Ollama otomatis jalan di port 11434
-
-# Pull model (pilih satu):
+# Di VPS dengan Docker Compose, Ollama otomatis jalan di port 11434.
 docker exec -it ollama ollama pull llama3.1:8b      # 4.7GB, recommended
 docker exec -it ollama ollama pull qwen2.5:7b       # 4.4GB, bagus untuk Indonesia
 docker exec -it ollama ollama pull gemma2:9b        # 5.4GB, Google
+```
 
-# Update .env
+Lalu di menu **Pengaturan**:
+- Penyedia: **Ollama (lokal)**
+- Base URL: `http://localhost:11434/v1` (atau `http://ollama:11434/v1` dari dalam Docker)
+- Model: `llama3.1:8b`
+- API key: kosongkan
+
+Fallback environment (opsional, untuk mengunci layanan di server):
+```env
 OPENAI_API_KEY=ollama
 OPENAI_BASE_URL=http://ollama:11434/v1
 MODEL_NAME=llama3.1:8b
@@ -144,11 +154,13 @@ guru-app/
 ├── src/
 │   ├── app/                    # Next.js App Router
 │   │   ├── api/               # API Routes
+│   │   │   ├── ai/            # Tes koneksi layanan AI
 │   │   │   ├── auth/          # Login, Signup, Logout
+│   │   │   ├── classes/       # Data Kelas (siswa, nilai, presensi, jurnal, rapor)
 │   │   │   ├── generate/      # AI Generation
 │   │   │   └── lessons/       # CRUD Lessons
 │   │   ├── auth/              # Auth Pages
-│   │   ├── dashboard/         # Dashboard Pages
+│   │   ├── dashboard/         # Dashboard Pages (termasuk Pengaturan AI)
 │   │   ├── globals.css        # Global Styles
 │   │   ├── layout.tsx         # Root Layout
 │   │   ├── page.tsx           # Landing Page
@@ -158,7 +170,10 @@ guru-app/
 │   ├── hooks/
 │   │   └── use-toast.ts       # Toast Hook
 │   ├── lib/
-│   │   ├── openai.ts          # OpenAI Client
+│   │   ├── ai-config.ts       # Simpan/ambil konfigurasi AI di browser
+│   │   ├── ai-providers.ts    # Preset penyedia AI
+│   │   ├── ai-schema.ts       # Validasi konfigurasi AI
+│   │   ├── openai.ts          # OpenAI-compatible client
 │   │   ├── prompts.ts         # System Prompts
 │   │   ├── supabase/          # Supabase Clients & Types
 │   │   └── utils.ts           # Utilities
@@ -183,7 +198,10 @@ guru-app/
 4. Update database enum di `supabase/schema.sql` (run migration)
 
 ### Ganti Model AI
-Atur lewat environment variables (tanpa ubah kode):
+Cara utama: buka menu **Pengaturan** di aplikasi, pilih penyedia, lalu isi Base URL,
+API key, dan model. Konfigurasi tersimpan di browser dan dipakai untuk semua dokumen.
+
+Fallback server (opsional):
 ```env
 # Model untuk semua tingkat (cocok untuk Ollama/self-host)
 MODEL_NAME=llama3.1:8b
@@ -193,7 +211,6 @@ OPENAI_MODEL_FAST=llama3.1:8b
 OPENAI_MODEL_SMART=llama3.1:8b
 OPENAI_MODEL_CHEAP=llama3.1:8b
 ```
-Default mengikuti endpoint: Enrai → `Chatgpt`/`GLM`, OpenAI → `gpt-4o-mini`/`gpt-4o`/`gpt-3.5-turbo`.
 
 ### Styling
 - Tailwind CSS + CSS Variables (shadcn/ui style)

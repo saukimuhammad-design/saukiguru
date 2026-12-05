@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { toast } from "@/hooks/use-toast"
 import { ALL_OUTPUT_TYPES } from "@/lib/utils"
+import { loadAIConfig } from "@/lib/ai-config"
 import { LessonDetailClient } from "./lesson-detail-client"
 
 export type OutputType = (typeof ALL_OUTPUT_TYPES)[number]["value"]
@@ -73,10 +74,14 @@ export default function LessonDetailPage() {
 
   const generateMutation = useMutation({
     mutationFn: async (type: OutputType) => {
+      const ai = loadAIConfig()
+      if (!ai) {
+        throw new Error('Layanan AI belum diatur. Buka menu Pengaturan terlebih dahulu.')
+      }
       const res = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lessonId, type }),
+        body: JSON.stringify({ lessonId, type, ai }),
       })
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || 'Gagal generate')
@@ -191,7 +196,19 @@ export default function LessonDetailPage() {
       setActiveOutput={setActiveOutput}
       latestOutputs={latestOutputs}
       currentOutput={currentOutput}
-      onGenerate={(type) => generateMutation.mutate(type)}
+      onGenerate={(type) => {
+        if (!loadAIConfig()) {
+          toast({
+            title: 'Atur layanan AI',
+            description:
+              'Buka menu Pengaturan untuk mengisi Base URL, API Key, dan model.',
+            variant: 'destructive',
+          })
+          router.push('/dashboard/settings')
+          return
+        }
+        generateMutation.mutate(type)
+      }}
       isGenerating={generateMutation.isPending}
       onSave={(content) => {
         if (!currentOutput) return

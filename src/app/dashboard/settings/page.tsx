@@ -1,0 +1,357 @@
+"use client"
+
+import { useEffect, useState } from "react"
+import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Save, Trash2, Zap } from "lucide-react"
+import { AppHeader } from "@/components/app-header"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { toast } from "@/hooks/use-toast"
+import { AI_PROVIDERS, getAIProvider, normalizeAIConfig } from "@/lib/ai-providers"
+import { clearAIConfig, loadAIConfig, saveAIConfig } from "@/lib/ai-config"
+
+type TestResult = { ok: boolean; message: string } | null
+
+export default function SettingsPage() {
+  const [ready, setReady] = useState(false)
+  const [provider, setProvider] = useState("openai")
+  const [baseUrl, setBaseUrl] = useState("")
+  const [apiKey, setApiKey] = useState("")
+  const [model, setModel] = useState("")
+  const [showKey, setShowKey] = useState(false)
+  const [hasSaved, setHasSaved] = useState(false)
+  const [isSaving, setIsSaving] = useState(false)
+  const [isTesting, setIsTesting] = useState(false)
+  const [testResult, setTestResult] = useState<TestResult>(null)
+
+  useEffect(() => {
+    const config = loadAIConfig()
+    if (config) {
+      setProvider(config.provider)
+      setBaseUrl(config.baseUrl)
+      setApiKey(config.apiKey)
+      setModel(config.model)
+      setHasSaved(true)
+    } else {
+      const preset = getAIProvider("openai")
+      if (preset) {
+        setBaseUrl(preset.baseUrl)
+        setModel(preset.model)
+      }
+    }
+    setReady(true)
+  }, [])
+
+  const activePreset = getAIProvider(provider)
+  const apiKeyOptional = activePreset?.apiKeyOptional ?? provider === "custom"
+
+  const handleProviderChange = (id: string) => {
+    setProvider(id)
+    setTestResult(null)
+    const preset = getAIProvider(id)
+    if (preset && preset.id !== "custom") {
+      setBaseUrl(preset.baseUrl)
+      setModel(preset.model)
+    }
+  }
+
+  const handleSave = () => {
+    const config = normalizeAIConfig({ provider, baseUrl, apiKey, model })
+    if (!config) {
+      toast({
+        title: "Belum lengkap",
+        description: "Base URL dan model wajib diisi.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    if (!config.apiKey && !apiKeyOptional) {
+      toast({
+        title: "API key kosong",
+        description: "Layanan ini memerlukan API key.",
+        variant: "destructive",
+      })
+      return
+    }
+
+    setIsSaving(true)
+    try {
+      saveAIConfig(config)
+      setHasSaved(true)
+      toast({
+        title: "Pengaturan disimpan",
+        description: "Konfigurasi AI tersimpan di browser ini.",
+        variant: "success",
+      })
+    } catch {
+      toast({
+        title: "Gagal menyimpan",
+        description: "Browser menolak penyimpanan lokal. Periksa pengaturan privasi.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSaving(false)
+    }
+  }
+
+  const handleTest = async () => {
+    setTestResult(null)
+
+    if (!baseUrl.trim() || !model.trim()) {
+      setTestResult({ ok: false, message: "Base URL dan model wajib diisi." })
+      return
+    }
+
+    setIsTesting(true)
+    try {
+      const res = await fetch("/api/ai/test", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ai: { provider, baseUrl, apiKey, model } }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || "Koneksi ke layanan AI gagal.")
+      }
+      setTestResult({
+        ok: true,
+        message: `Berhasil terhubung. Model ${json.model}${
+          json.reply ? ` membalas: "${json.reply}"` : ""
+        }`,
+      })
+    } catch (error) {
+      setTestResult({
+        ok: false,
+        message: error instanceof Error ? error.message : "Koneksi ke layanan AI gagal.",
+      })
+    } finally {
+      setIsTesting(false)
+    }
+  }
+
+  const handleClear = () => {
+    clearAIConfig()
+    setApiKey("")
+    setHasSaved(false)
+    setTestResult(null)
+    toast({
+      title: "Konfigurasi dihapus",
+      description: "API key di browser ini sudah dihapus.",
+      variant: "success",
+    })
+  }
+
+  if (!ready) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+        <Loader2 className="h-8 w-8 animate-spin text-blue-700" />
+      </div>
+    )
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50">
+      <AppHeader />
+
+      <main className="mx-auto w-full max-w-5xl px-4 py-6">
+        <div className="mb-5">
+          <h1 className="text-2xl font-bold text-slate-900">Pengaturan AI</h1>
+          <p className="mt-1 max-w-2xl text-sm text-slate-600">
+            Hubungkan aplikasi ke layanan AI pilihan Anda. Semua penyedia yang kompatibel
+            dengan API OpenAI dapat digunakan, termasuk server model lokal.
+          </p>
+        </div>
+
+        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2 text-base">
+                <KeyRound className="h-5 w-5 text-blue-700" />
+                Koneksi Layanan AI
+              </CardTitle>
+              <CardDescription>
+                Isi detail endpoint dan API key. Pengaturan berlaku untuk browser ini.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-1.5">
+                <Label htmlFor="provider">Penyedia</Label>
+                <select
+                  id="provider"
+                  value={provider}
+                  onChange={(event) => handleProviderChange(event.target.value)}
+                  className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                >
+                  {AI_PROVIDERS.map((item) => (
+                    <option key={item.id} value={item.id}>
+                      {item.label}
+                    </option>
+                  ))}
+                </select>
+                {activePreset?.description ? (
+                  <p className="text-xs text-slate-500">{activePreset.description}</p>
+                ) : null}
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="baseUrl">Base URL</Label>
+                <Input
+                  id="baseUrl"
+                  value={baseUrl}
+                  onChange={(event) => setBaseUrl(event.target.value)}
+                  placeholder="https://api.openai.com/v1"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <p className="text-xs text-slate-500">
+                  Harus diawali <code>http://</code> atau <code>https://</code>, biasanya
+                  diakhiri <code>/v1</code>.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="model">Model</Label>
+                <Input
+                  id="model"
+                  value={model}
+                  onChange={(event) => setModel(event.target.value)}
+                  placeholder="gpt-4o-mini"
+                  autoComplete="off"
+                  spellCheck={false}
+                />
+                <p className="text-xs text-slate-500">
+                  Nama model persis seperti yang dikenali layanan Anda.
+                </p>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="apiKey">
+                  API Key {apiKeyOptional ? "(opsional)" : ""}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="apiKey"
+                    type={showKey ? "text" : "password"}
+                    value={apiKey}
+                    onChange={(event) => setApiKey(event.target.value)}
+                    placeholder={apiKeyOptional ? "Kosongkan bila tidak diperlukan" : "sk-..."}
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="pr-11"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowKey((value) => !value)}
+                    className="absolute inset-y-0 right-0 grid w-10 place-items-center text-slate-500 hover:text-slate-700"
+                    aria-label={showKey ? "Sembunyikan API key" : "Tampilkan API key"}
+                  >
+                    {showKey ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button onClick={handleSave} disabled={isSaving} className="gap-1.5">
+                  {isSaving ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Save className="h-4 w-4" />
+                  )}
+                  Simpan
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={handleTest}
+                  disabled={isTesting}
+                  className="gap-1.5"
+                >
+                  {isTesting ? (
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                  ) : (
+                    <Zap className="h-4 w-4" />
+                  )}
+                  Tes Koneksi
+                </Button>
+                {hasSaved ? (
+                  <Button
+                    variant="ghost"
+                    onClick={handleClear}
+                    className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Hapus
+                  </Button>
+                ) : null}
+              </div>
+
+              {testResult ? (
+                <div
+                  className={
+                    testResult.ok
+                      ? "flex items-start gap-2 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800"
+                      : "flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800"
+                  }
+                >
+                  {testResult.ok ? (
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+                  ) : (
+                    <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-red-600 text-[10px] font-bold text-white">
+                      !
+                    </span>
+                  )}
+                  <span>{testResult.message}</span>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+
+          <div className="space-y-4">
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Status</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm text-slate-600">
+                <p className="flex items-center gap-2">
+                  <span
+                    className={
+                      hasSaved
+                        ? "h-2 w-2 rounded-full bg-emerald-500"
+                        : "h-2 w-2 rounded-full bg-amber-500"
+                    }
+                  />
+                  {hasSaved ? "Sudah dikonfigurasi" : "Belum dikonfigurasi"}
+                </p>
+                <p className="text-xs text-slate-500">
+                  API key disimpan di browser ini (localStorage) dan tidak disimpan di
+                  database. Kirim ulang di perangkat lain bila diperlukan.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="text-sm">Tips</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs text-slate-600">
+                <p>
+                  Gunakan tombol <strong>Tes Koneksi</strong> sebelum membuat dokumen untuk
+                  memastikan API key dan model sudah benar.
+                </p>
+                <p>
+                  Untuk Ollama atau server lokal, API key boleh kosong dan Base URL biasanya{" "}
+                  <code>http://localhost:11434/v1</code>.
+                </p>
+                <p>
+                  Model harus mendukung mode JSON. Bila tidak, aplikasi otomatis mencoba
+                  tanpa mode JSON.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      </main>
+    </div>
+  )
+}

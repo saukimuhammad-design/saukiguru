@@ -2,7 +2,7 @@
 
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
-import { BookOpen, LogOut } from "lucide-react"
+import { BookOpen, LogOut, Settings } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { APP_NAME } from "@/lib/brand"
@@ -54,6 +54,19 @@ export function AppHeader() {
               </Link>
             )
           })}
+          <Link
+            href="/dashboard/settings"
+            aria-label="Pengaturan AI"
+            className={cn(
+              "inline-flex min-h-9 items-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition",
+              pathname.startsWith("/dashboard/settings")
+                ? "bg-blue-50 text-blue-700"
+                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            )}
+          >
+            <Settings className="h-4 w-4" />
+            <span className="hidden sm:inline">Pengaturan</span>
+          </Link>
           <Button variant="ghost" size="sm" onClick={handleLogout} className="gap-1 text-slate-600">
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Keluar</span>

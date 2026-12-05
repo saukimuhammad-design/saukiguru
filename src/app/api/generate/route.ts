@@ -1,9 +1,11 @@
 import { createClient } from '@/lib/supabase/server'
-import { openai, MODELS } from '@/lib/openai'
+import { createAIClient, resolveAIConfig, resolveModel } from '@/lib/openai'
+import { AIConfigSchema, friendlyAIError } from '@/lib/ai-schema'
 import { PROMPTS, PromptType } from '@/lib/prompts'
 import { ALL_OUTPUT_TYPES } from '@/lib/utils'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
+import type OpenAI from 'openai'
 
 export const dynamic = 'force-dynamic'
 export const maxDuration = 120
@@ -19,6 +21,7 @@ const GenerateSchema = z.object({
   timeAllocation: z.number().int().min(10).max(600).default(80),
   semester: z.string().trim().max(20).optional(),
   academicYear: z.string().trim().max(20).optional(),
+  ai: AIConfigSchema.optional(),
 })
 
 type CompletionResult = {
@@ -26,6 +29,7 @@ type CompletionResult = {
 }
 
 async function requestCompletion(
+  client: OpenAI,
   model: string,
   system: string,
   user: string
@@ -41,7 +45,7 @@ async function requestCompletion(
   }
 
   try {
-    const result = await openai.chat.completions.create({
+    const result = await client.chat.completions.create({
       ...base,
       response_format: { type: 'json_object' },
     })
@@ -54,7 +58,7 @@ async function requestCompletion(
     if (!unsupportedJsonMode) throw error
 
     // Beberapa endpoint OpenAI-compatible belum mendukung json_object.
-    const result = await openai.chat.completions.create(base)
+    const result = await client.chat.completions.create(base)
     return result as unknown as CompletionResult
   }
 }
@@ -95,6 +99,7 @@ export async function POST(req: NextRequest) {
       timeAllocation,
       semester,
       academicYear,
+      ai,
     } = GenerateSchema.parse(body)
 
     const { data: lesson, error: lessonError } = await supabase
@@ -142,11 +147,29 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Jenis dokumen tidak dikenal' }, { status: 400 })
     }
 
-    const completion = await requestCompletion(
-      MODELS[model],
-      prompt,
-      JSON.stringify(promptInput)
-    )
+    const aiConfig = resolveAIConfig(ai)
+    if (!aiConfig) {
+      return NextResponse.json(
+        {
+          error:
+            'Layanan AI belum diatur. Buka menu Pengaturan untuk mengisi Base URL, API Key, dan model.',
+        },
+        { status: 400 }
+      )
+    }
+
+    let completion: CompletionResult
+    try {
+      completion = await requestCompletion(
+        createAIClient(aiConfig),
+        resolveModel(aiConfig, model),
+        prompt,
+        JSON.stringify(promptInput)
+      )
+    } catch (error) {
+      console.error('AI generation error:', error)
+      return NextResponse.json({ error: friendlyAIError(error) }, { status: 502 })
+    }
 
     const content = parseJsonContent(completion.choices[0]?.message?.content)
 

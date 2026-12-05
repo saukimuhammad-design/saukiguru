@@ -1,33 +1,59 @@
 import OpenAI from 'openai'
+import { AIConfig, normalizeAIConfig } from './ai-providers'
 
-function getOpenAIClient() {
+/**
+ * Konfigurasi fallback dari environment (opsional).
+ * Aplikasi lebih mengutamakan konfigurasi yang diisi pengguna
+ * lewat menu Pengaturan.
+ */
+export function getEnvAIConfig(): AIConfig | null {
   const apiKey = (process.env.OPENAI_API_KEY || '').trim()
-  const baseURL = (process.env.OPENAI_BASE_URL || '').trim() || undefined
+  const baseUrl = (process.env.OPENAI_BASE_URL || '').trim()
+  const model = (process.env.MODEL_NAME || '').trim()
 
-  if (!apiKey) {
-    throw new Error('OPENAI_API_KEY belum diisi. Periksa file .env.local.')
-  }
+  if (!apiKey && !baseUrl) return null
 
-  return new OpenAI({ apiKey, baseURL })
+  return normalizeAIConfig({
+    provider: 'env',
+    baseUrl: baseUrl || 'https://api.openai.com/v1',
+    apiKey,
+    model: model || 'gpt-4o-mini',
+  })
 }
 
-export const openai = new Proxy({} as OpenAI, {
-  get(_target, prop) {
-    const client = getOpenAIClient()
-    return Reflect.get(client, prop)
-  },
-})
+/** Pilih konfigurasi dari input pengguna, atau fallback ke environment. */
+export function resolveAIConfig(
+  override?: Partial<AIConfig> | null
+): AIConfig | null {
+  return normalizeAIConfig(override) || getEnvAIConfig()
+}
 
-// Enrai (https://enrai.web.id) mengenal id model: Chatgpt, Deepseek, GLM.
-// MODEL_NAME dipakai untuk self-host (Ollama) atau menimpa default endpoint.
-const usingEnrai = (process.env.OPENAI_BASE_URL || '').includes('enrai.web.id')
-const modelOverride = (process.env.MODEL_NAME || '').trim() || undefined
+export function createAIClient(config: AIConfig): OpenAI {
+  return new OpenAI({
+    apiKey: config.apiKey || 'not-needed',
+    baseURL: config.baseUrl,
+  })
+}
 
-export const MODELS = {
-  fast: (process.env.OPENAI_MODEL_FAST || '').trim() || modelOverride || (usingEnrai ? 'Chatgpt' : 'gpt-4o-mini'),
-  smart: (process.env.OPENAI_MODEL_SMART || '').trim() || modelOverride || (usingEnrai ? 'GLM' : 'gpt-4o'),
-  cheap:
-    (process.env.OPENAI_MODEL_CHEAP || '').trim() || modelOverride || (usingEnrai ? 'Chatgpt' : 'gpt-3.5-turbo'),
-} as const
+export type ModelType = 'fast' | 'smart' | 'cheap'
 
-export type ModelType = keyof typeof MODELS
+/**
+ * Tentukan model yang dipakai. Untuk konfigurasi dari pengaturan,
+ * satu model dipakai untuk semua jenis dokumen. Konfigurasi environment
+ * tetap mendukung penimpaan per tingkat.
+ */
+export function resolveModel(config: AIConfig, tier: ModelType = 'fast'): string {
+  if (config.provider === 'env') {
+    const envModel =
+      tier === 'smart'
+        ? process.env.OPENAI_MODEL_SMART
+        : tier === 'cheap'
+          ? process.env.OPENAI_MODEL_CHEAP
+          : process.env.OPENAI_MODEL_FAST
+
+    const trimmed = (envModel || '').trim()
+    if (trimmed) return trimmed
+  }
+
+  return config.model
+}

@@ -122,7 +122,8 @@ docker compose up -d --build
 
 Layanan AI diatur dari menu **Pengaturan** di aplikasi: pilih penyedia (OpenAI,
 OpenRouter, Groq, DeepSeek, Gemini, Ollama, atau Custom), lalu isi Base URL,
-API key, dan nama model. Tombol **Tes Koneksi** memastikan konfigurasi valid.
+API key, dan nama model. Tombol **Cek Model** mengambil daftar model langsung
+dari API key, dan **Tes Koneksi** memastikan konfigurasi valid.
 API key disimpan di browser (localStorage), bukan di database.
 
 Contoh memakai Ollama lokal:

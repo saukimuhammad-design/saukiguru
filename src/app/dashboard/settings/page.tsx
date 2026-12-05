@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Save, Trash2, Zap } from "lucide-react"
+import { CheckCircle2, Eye, EyeOff, KeyRound, ListChecks, Loader2, Save, Trash2, Zap } from "lucide-react"
 import { AppHeader } from "@/components/app-header"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
@@ -24,6 +24,9 @@ export default function SettingsPage() {
   const [isSaving, setIsSaving] = useState(false)
   const [isTesting, setIsTesting] = useState(false)
   const [testResult, setTestResult] = useState<TestResult>(null)
+  const [models, setModels] = useState<string[]>([])
+  const [modelsError, setModelsError] = useState("")
+  const [isDetecting, setIsDetecting] = useState(false)
 
   useEffect(() => {
     const config = loadAIConfig()
@@ -49,10 +52,50 @@ export default function SettingsPage() {
   const handleProviderChange = (id: string) => {
     setProvider(id)
     setTestResult(null)
+    setModels([])
+    setModelsError("")
     const preset = getAIProvider(id)
     if (preset && preset.id !== "custom") {
       setBaseUrl(preset.baseUrl)
       setModel(preset.model)
+    }
+  }
+
+  const handleDetectModels = async () => {
+    setModelsError("")
+    setModels([])
+
+    if (!baseUrl.trim()) {
+      setModelsError("Isi Base URL terlebih dahulu.")
+      return
+    }
+
+    setIsDetecting(true)
+    try {
+      const res = await fetch("/api/ai/models", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ai: { provider, baseUrl, apiKey } }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) {
+        throw new Error(json.error || "Gagal mengambil daftar model.")
+      }
+
+      const list: string[] = Array.isArray(json.models) ? json.models : []
+      setModels(list)
+
+      if (list.length === 0) {
+        setModelsError("Tidak ada model yang terdeteksi. Isi nama model secara manual.")
+      } else if (!model.trim()) {
+        setModel(list[0])
+      }
+    } catch (error) {
+      setModelsError(
+        error instanceof Error ? error.message : "Gagal mengambil daftar model."
+      )
+    } finally {
+      setIsDetecting(false)
     }
   }
 
@@ -136,6 +179,8 @@ export default function SettingsPage() {
     setApiKey("")
     setHasSaved(false)
     setTestResult(null)
+    setModels([])
+    setModelsError("")
     toast({
       title: "Konfigurasi dihapus",
       description: "API key di browser ini sudah dihapus.",
@@ -200,7 +245,11 @@ export default function SettingsPage() {
                 <Input
                   id="baseUrl"
                   value={baseUrl}
-                  onChange={(event) => setBaseUrl(event.target.value)}
+                  onChange={(event) => {
+                    setBaseUrl(event.target.value)
+                    setModels([])
+                    setModelsError("")
+                  }}
                   placeholder="https://api.openai.com/v1"
                   autoComplete="off"
                   spellCheck={false}
@@ -213,17 +262,58 @@ export default function SettingsPage() {
 
               <div className="space-y-1.5">
                 <Label htmlFor="model">Model</Label>
-                <Input
-                  id="model"
-                  value={model}
-                  onChange={(event) => setModel(event.target.value)}
-                  placeholder="gpt-4o-mini"
-                  autoComplete="off"
-                  spellCheck={false}
-                />
-                <p className="text-xs text-slate-500">
-                  Nama model persis seperti yang dikenali layanan Anda.
-                </p>
+                <div className="flex gap-2">
+                  <Input
+                    id="model"
+                    value={model}
+                    onChange={(event) => setModel(event.target.value)}
+                    placeholder="gpt-4o-mini"
+                    autoComplete="off"
+                    spellCheck={false}
+                    className="min-w-0 flex-1"
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleDetectModels}
+                    disabled={isDetecting}
+                    className="shrink-0 gap-1.5"
+                  >
+                    {isDetecting ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ListChecks className="h-4 w-4" />
+                    )}
+                    Cek Model
+                  </Button>
+                </div>
+
+                {models.length > 0 ? (
+                  <select
+                    value=""
+                    onChange={(event) => {
+                      if (event.target.value) setModel(event.target.value)
+                    }}
+                    className="flex h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm text-slate-900 focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-100"
+                    aria-label="Pilih model terdeteksi"
+                  >
+                    <option value="">Pilih dari {models.length} model terdeteksi…</option>
+                    {models.map((id) => (
+                      <option key={id} value={id}>
+                        {id}
+                      </option>
+                    ))}
+                  </select>
+                ) : null}
+
+                {modelsError ? (
+                  <p className="text-xs text-red-600">{modelsError}</p>
+                ) : (
+                  <p className="text-xs text-slate-500">
+                    Klik <strong>Cek Model</strong> untuk mengambil daftar model langsung
+                    dari API key, atau isi nama model secara manual.
+                  </p>
+                )}
               </div>
 
               <div className="space-y-1.5">
@@ -235,7 +325,11 @@ export default function SettingsPage() {
                     id="apiKey"
                     type={showKey ? "text" : "password"}
                     value={apiKey}
-                    onChange={(event) => setApiKey(event.target.value)}
+                    onChange={(event) => {
+                      setApiKey(event.target.value)
+                      setModels([])
+                      setModelsError("")
+                    }}
                     placeholder={apiKeyOptional ? "Kosongkan bila tidak diperlukan" : "sk-..."}
                     autoComplete="off"
                     spellCheck={false}

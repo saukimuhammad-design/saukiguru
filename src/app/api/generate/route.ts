@@ -25,14 +25,24 @@ const GenerateSchema = z.object({
 })
 
 type CompletionResult = {
-  choices: Array<{ message: { content: string | null } }>
+  choices: Array<{
+    message: { content: string | null }
+    finish_reason?: string | null
+  }>
 }
+
+// Model reasoning (mis. GLM, DeepSeek R1) memakai sebagian token untuk berpikir
+// sebelum menulis jawaban. Batas 4.000 token membuat output JSON terpotong,
+// jadi mulai dari 8.000 dan ulangi dengan 16.000 bila masih terpotong.
+const INITIAL_MAX_TOKENS = 8000
+const RETRY_MAX_TOKENS = 16000
 
 async function requestCompletion(
   client: OpenAI,
   model: string,
   system: string,
-  user: string
+  user: string,
+  maxTokens: number
 ): Promise<CompletionResult> {
   const base = {
     model,
@@ -41,7 +51,7 @@ async function requestCompletion(
       { role: 'user' as const, content: user },
     ],
     temperature: 0.3,
-    max_tokens: 4000,
+    max_tokens: maxTokens,
   }
 
   try {
@@ -63,16 +73,60 @@ async function requestCompletion(
   }
 }
 
+function needsMoreTokens(result: CompletionResult): boolean {
+  const choice = result.choices[0]
+  if (!choice) return true
+  const content = choice.message?.content
+  return choice.finish_reason === 'length' || !content || !content.trim()
+}
+
+/**
+ * Panggil model sekali. Bila jawaban kosong atau terpotong karena batas token,
+ * ulangi sekali dengan batas yang lebih besar.
+ */
+async function generateCompletion(
+  client: OpenAI,
+  model: string,
+  system: string,
+  user: string
+): Promise<CompletionResult> {
+  const first = await requestCompletion(
+    client,
+    model,
+    system,
+    user,
+    INITIAL_MAX_TOKENS
+  )
+
+  if (!needsMoreTokens(first)) return first
+
+  return requestCompletion(client, model, system, user, RETRY_MAX_TOKENS)
+}
+
 function parseJsonContent(raw: string | null | undefined) {
-  if (!raw) throw new Error('AI tidak mengembalikan konten')
+  if (!raw || !raw.trim()) {
+    throw new Error('AI tidak mengembalikan konten')
+  }
+
+  // Bersihkan pembungkus code fence bila model menambahkannya.
+  const cleaned = raw
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
 
   try {
-    return JSON.parse(raw)
+    return JSON.parse(cleaned)
   } catch {
-    const start = raw.indexOf('{')
-    const end = raw.lastIndexOf('}')
+    // Coba ambil objek JSON di antara kurung kurawal pertama dan terakhir.
+    const start = cleaned.indexOf('{')
+    const end = cleaned.lastIndexOf('}')
     if (start >= 0 && end > start) {
-      return JSON.parse(raw.slice(start, end + 1))
+      try {
+        return JSON.parse(cleaned.slice(start, end + 1))
+      } catch {
+        // lanjut ke error yang ramah di bawah
+      }
     }
     throw new Error('Respons AI bukan JSON yang valid')
   }
@@ -160,7 +214,7 @@ export async function POST(req: NextRequest) {
 
     let completion: CompletionResult
     try {
-      completion = await requestCompletion(
+      completion = await generateCompletion(
         createAIClient(aiConfig),
         resolveModel(aiConfig, model),
         prompt,
@@ -171,7 +225,21 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: friendlyAIError(error) }, { status: 502 })
     }
 
-    const content = parseJsonContent(completion.choices[0]?.message?.content)
+    let content: unknown
+    try {
+      content = parseJsonContent(completion.choices[0]?.message?.content)
+    } catch (error) {
+      console.error('AI JSON parse error:', error)
+      const truncated = completion.choices[0]?.finish_reason === 'length'
+      return NextResponse.json(
+        {
+          error: truncated
+            ? 'Jawaban AI terpotong sebelum selesai. Coba lagi, atau pilih model dengan batas output lebih besar.'
+            : 'Layanan AI tidak mengembalikan JSON yang valid. Coba lagi atau ganti model.',
+        },
+        { status: 502 }
+      )
+    }
 
     const { data: existing } = await supabase
       .from('lesson_outputs')

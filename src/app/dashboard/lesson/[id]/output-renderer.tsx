@@ -30,6 +30,38 @@ interface OutputRendererProps {
  * Menampilkan kesalahan dari API (mis. AI key salah, model tidak ditemukan)
  * di dalam toast + dalam kotak merah di bagian bawah kartu.
  */
+
+/**
+ * Kotak pesan error dengan teks jelas (bukan hanya ikon/ blok kosong).
+ */
+function ErrorBanner({ message }: { message: string }) {
+  return (
+    <div
+      role="alert"
+      aria-live="assertive"
+      className="mx-6 mb-6 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800"
+    >
+      <span className="mt-0.5 shrink-0 text-red-600" aria-hidden="true">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-4 w-4"
+        >
+          <circle cx="12" cy="12" r="10" />
+          <line x1="12" x2="12" y1="8" y2="12" />
+          <line x1="12" x2="12.01" y1="16" y2="16" />
+        </svg>
+      </span>
+      <p className="min-w-0 flex-1 leading-relaxed">{message}</p>
+    </div>
+  )
+}
+
 export function OutputRenderer({
   outputType,
   output,
@@ -37,6 +69,7 @@ export function OutputRenderer({
   isGenerating,
   onSave,
   isSaving,
+  generateError,
 }: OutputRendererProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState("")
@@ -44,11 +77,16 @@ export function OutputRenderer({
 
   const outputTypeInfo = ALL_OUTPUT_TYPES.find((t) => t.value === outputType)
 
+  // Pesan error dari hasil generate paling akhir (mis. model sibuk / API key
+  // salah). Ditampilkan sebagai teks, bukan hanya di toast, supaya tidak hilang.
+  const generateMessage = generateError?.trim() || ""
+  const hasError = Boolean(generateMessage) || Boolean(error)
+
   useEffect(() => {
     setIsEditing(false)
     setDraft("")
     setError("")
-  }, [output?.id, outputType])
+  }, [output?.id, outputType, generateMessage])
 
   if (!output) {
     const description =
@@ -91,10 +129,13 @@ export function OutputRenderer({
               )}
             </Button>
             <p className="mt-3 text-xs text-slate-400">
-              Hasil bisa diedit dan di-generate ulang kapan saja.
+              {isGenerating
+                ? "Sedang menghubungi layanan AI. Beberapa model sedang padat, proses bisa memakan waktu 20–60 detik."
+                : "Hasil bisa diedit dan di-generate ulang kapan saja."}
             </p>
           </div>
         </div>
+        {hasError && <ErrorBanner message={generateMessage || error!} />}
       </div>
     )
   }
@@ -179,10 +220,15 @@ export function OutputRenderer({
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <div
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700"
+        >
           {error}
         </div>
       )}
+
+      {hasError && <ErrorBanner message={generateMessage || error!} />}
 
       {isEditing ? (
         <div className="panel overflow-hidden">

@@ -26,17 +26,33 @@ export function friendlyAIError(error: unknown): string {
   const raw = error instanceof Error ? error.message : String(error ?? '')
   const lower = raw.toLowerCase()
 
-  if (raw.includes('401') || lower.includes('invalid api key') || lower.includes('unauthorized')) {
+  // Status HTTP ekstrak dari pesan error (mis. "Error: 503 ...").
+  const statusMatch = raw.match(/\b(4\d{2}|5\d{2})\b/)
+  const status = statusMatch ? Number(statusMatch[1]) : 0
+
+  if (status === 401 || lower.includes('invalid api key') || lower.includes('unauthorized')) {
     return 'API key ditolak oleh layanan AI. Periksa kembali API key Anda.'
   }
-  if (raw.includes('403') || lower.includes('forbidden')) {
+  if (status === 403 || lower.includes('forbidden')) {
     return 'Akses ditolak oleh layanan AI. Pastikan API key memiliki izin untuk model tersebut.'
   }
-  if (raw.includes('404') || lower.includes('model not found') || lower.includes('not found')) {
+  if (status === 404 || lower.includes('model not found')) {
     return 'Model atau Base URL tidak ditemukan. Periksa nama model dan alamat endpoint.'
   }
-  if (raw.includes('429') || lower.includes('rate limit')) {
+  if (
+    status === 429 ||
+    lower.includes('rate limit')
+  ) {
     return 'Kuota/rate limit layanan AI tercapai. Coba lagi beberapa saat lagi.'
+  }
+  if (
+    lower.includes('high demand') ||
+    lower.includes('overloaded') ||
+    lower.includes('unavailable') ||
+    lower.includes('temporarily') ||
+    status === 503
+  ) {
+    return 'Layanan AI sedang sibuk atau sedang pemeliharaan (503). Tunggu beberapa detik lalu coba lagi.'
   }
   if (
     lower.includes('econnrefused') ||
@@ -47,7 +63,7 @@ export function friendlyAIError(error: unknown): string {
   ) {
     return 'Tidak dapat terhubung ke layanan AI. Periksa Base URL dan koneksi internet/server.'
   }
-  if (raw.includes('400') && lower.includes('response_format')) {
+  if (status === 400 && lower.includes('response_format')) {
     return 'Layanan AI tidak mendukung mode JSON. Coba model lain atau endpoint yang kompatibel.'
   }
   if (lower.includes('timeout') || lower.includes('timed out')) {

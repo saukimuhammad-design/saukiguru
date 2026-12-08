@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAIClient, resolveAIConfig, resolveModel } from '@/lib/openai'
+import { chatCompletionWithRetry } from '@/lib/ai-retry'
 import { AIConfigSchema, friendlyAIError } from '@/lib/ai-schema'
 import { PROMPTS, PromptType } from '@/lib/prompts'
 import { ALL_OUTPUT_TYPES } from '@/lib/utils'
@@ -31,47 +32,24 @@ type CompletionResult = {
   }>
 }
 
+type CompletionParams = {
+  model: string
+  messages: Array<{ role: 'system' | 'user' | 'assistant'; content: string }>
+  temperature?: number
+  max_tokens?: number
+  response_format?: { type: 'json_object' }
+}
+
 // Model reasoning (mis. GLM, DeepSeek R1) memakai sebagian token untuk berpikir
 // sebelum menulis jawaban. Batas 4.000 token membuat output JSON terpotong,
 // jadi mulai dari 8.000 dan ulangi dengan 16.000 bila masih terpotong.
 const INITIAL_MAX_TOKENS = 8000
 const RETRY_MAX_TOKENS = 16000
 
-async function requestCompletion(
-  client: OpenAI,
-  model: string,
-  system: string,
-  user: string,
-  maxTokens: number
-): Promise<CompletionResult> {
-  const base = {
-    model,
-    messages: [
-      { role: 'system' as const, content: system },
-      { role: 'user' as const, content: user },
-    ],
-    temperature: 0.3,
-    max_tokens: maxTokens,
-  }
-
-  try {
-    const result = await client.chat.completions.create({
-      ...base,
-      response_format: { type: 'json_object' },
-    })
-    return result as unknown as CompletionResult
-  } catch (error) {
-    const message = error instanceof Error ? error.message : ''
-    const unsupportedJsonMode =
-      message.includes('response_format') || message.includes('json_object')
-
-    if (!unsupportedJsonMode) throw error
-
-    // Beberapa endpoint OpenAI-compatible belum mendukung json_object.
-    const result = await client.chat.completions.create(base)
-    return result as unknown as CompletionResult
-  }
-}
+/** Batas waktu per percobaan dan jumlah percobaan ulang. */
+const GENERATION_TIMEOUT_MS = 110_000
+const GENERATION_RETRIES = 1
+const GENERATION_BASE_DELAY_MS = 1_500
 
 function needsMoreTokens(result: CompletionResult): boolean {
   const choice = result.choices[0]
@@ -81,8 +59,8 @@ function needsMoreTokens(result: CompletionResult): boolean {
 }
 
 /**
- * Panggil model sekali. Bila jawaban kosong atau terpotong karena batas token,
- * ulangi sekali dengan batas yang lebih besar.
+ * Panggil model. Bila jawaban kosong/terpotong karena batas token,
+ * ulangi sekali dengan batas token lebih besar.
  */
 async function generateCompletion(
   client: OpenAI,
@@ -90,17 +68,30 @@ async function generateCompletion(
   system: string,
   user: string
 ): Promise<CompletionResult> {
-  const first = await requestCompletion(
-    client,
+  const params = (maxTokens: number): CompletionParams => ({
     model,
-    system,
-    user,
-    INITIAL_MAX_TOKENS
-  )
+    messages: [
+      { role: 'system', content: system },
+      { role: 'user', content: user },
+    ],
+    temperature: 0.3,
+    max_tokens: maxTokens,
+    response_format: { type: 'json_object' },
+  })
 
-  if (!needsMoreTokens(first)) return first
+  const run = (maxTokens: number) =>
+    chatCompletionWithRetry(client, params(maxTokens), {
+      retries: GENERATION_RETRIES,
+      timeoutMs: GENERATION_TIMEOUT_MS,
+      baseDelayMs: GENERATION_BASE_DELAY_MS,
+    })
 
-  return requestCompletion(client, model, system, user, RETRY_MAX_TOKENS)
+  const first = await run(INITIAL_MAX_TOKENS)
+  if (!needsMoreTokens(first as unknown as CompletionResult)) {
+    return first as unknown as CompletionResult
+  }
+
+  return (await run(RETRY_MAX_TOKENS)) as unknown as CompletionResult
 }
 
 function parseJsonContent(raw: string | null | undefined) {

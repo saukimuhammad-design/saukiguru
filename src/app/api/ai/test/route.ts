@@ -1,5 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createAIClient, resolveAIConfig } from '@/lib/openai'
+import { chatCompletionWithRetry } from '@/lib/ai-retry'
 import { AIConfigSchema, friendlyAIError } from '@/lib/ai-schema'
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
@@ -34,17 +35,21 @@ export async function POST(req: NextRequest) {
     }
 
     const client = createAIClient(config)
-    const result = await client.chat.completions.create({
-      model: config.model,
-      messages: [
-        {
-          role: 'user',
-          content: 'Balas hanya dengan satu kata: ok',
-        },
-      ],
-      temperature: 0,
-      max_tokens: 8,
-    })
+    const result = await chatCompletionWithRetry(
+      client,
+      {
+        model: config.model,
+        messages: [
+          {
+            role: 'user',
+            content: 'Balas hanya dengan satu kata: ok',
+          },
+        ],
+        temperature: 0,
+        max_tokens: 16,
+      },
+      { retries: 1, timeoutMs: 20_000, baseDelayMs: 600 }
+    )
 
     const reply = result.choices[0]?.message?.content?.trim() || ''
 

@@ -92,6 +92,34 @@ export const PERANGKAT_TYPES = [
 
 export const ALL_OUTPUT_TYPES = [...OUTPUT_TYPES, ...PERANGKAT_TYPES] as const
 
+/**
+ * Deskripsi singkat tiap jenis dokumen, dipakai di navigasi dan
+ * keadaan kosong agar pengguna tahu isi dokumen sebelum membuatnya.
+ */
+export const OUTPUT_DESCRIPTIONS: Record<string, string> = {
+  rpp: 'Rencana pelaksanaan pembelajaran lengkap dengan langkah, media, dan asesmen.',
+  slide: 'Kerangka presentasi pembelajaran yang siap dipindahkan ke PowerPoint atau Canva.',
+  soal: 'Kumpulan soal dan kuis beserta kunci jawaban untuk latihan siswa.',
+  lks: 'Lembar kerja siswa berisi aktivitas, pertanyaan, dan ruang jawaban.',
+  rubrik: 'Kriteria dan skala penilaian untuk menilai hasil belajar siswa.',
+  media: 'Rancangan media pembelajaran visual atau digital beserta cara penggunaannya.',
+  remedial: 'Program perbaikan untuk siswa yang belum mencapai tujuan pembelajaran.',
+  enrichment: 'Program pengayaan untuk siswa yang sudah menguasai materi.',
+  cp_atp: 'Pemetaan capaian pembelajaran dan alur tujuan pembelajaran satu semester.',
+  atp: 'Urutan tujuan pembelajaran beserta alokasi waktu dan materinya.',
+  prota: 'Rencana distribusi materi pembelajaran selama satu tahun ajaran.',
+  promes: 'Rincian materi dan alokasi waktu per minggu dalam satu semester.',
+  silabus: 'Silabus lengkap dengan kompetensi, materi, kegiatan, dan penilaian.',
+  modul_ajar: 'Modul ajar lengkap sesuai Kurikulum Merdeka, siap digunakan.',
+  lkpd: 'Lembar kerja peserta didik dengan aktivitas terstruktur dan refleksi.',
+  soal_harian: 'Soal harian dan kuis singkat untuk mengukur pemahaman siswa.',
+  asesmen_sumatif: 'Instrumen asesmen sumatif lengkap dengan kisi-kisi dan rubrik.',
+  soal_sts_sas: 'Paket soal STS/SAS beserta kunci dan pedoman penskoran.',
+  deskripsi_rapor: 'Kalimat deskripsi capaian siswa untuk laporan hasil belajar.',
+  paket_supervisi: 'Perangkat pendukung observasi dan penilaian kinerja guru.',
+  template_administrasi: 'Template administrasi kelas: daftar hadir, nilai, dan jurnal.',
+}
+
 export type OutputType = (typeof ALL_OUTPUT_TYPES)[number]['value']
 
 export const PERANGKAT_GROUPS = [

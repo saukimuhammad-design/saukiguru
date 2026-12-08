@@ -96,9 +96,15 @@ export default function LessonDetailPage() {
         variant: 'success',
       })
     },
-    onError: (err: Error) =>
-      toast({ title: 'Gagal generate', description: err.message, variant: 'destructive' }),
+    onError: (err: Error) => {
+      toast({ title: 'Gagal generate', description: err.message, variant: 'destructive' })
+      // Teruskan pesan error ke OutputRenderer agar muncul di blok merah
+      setGenerateError(err.message)
+    },
   })
+  
+  // State error untuk ditampilkan di OutputRenderer
+  const [generateError, setGenerateError] = useState<string | null>(null)
 
   const saveMutation = useMutation({
     mutationFn: async ({ outputId, content }: { outputId: string; content: unknown }) => {
@@ -223,6 +229,7 @@ export default function LessonDetailPage() {
       isDeleting={deleteMutation.isPending}
       onExport={handleExport}
       onCopy={handleCopy}
+      generateError={generateError}
     />
   )
 }

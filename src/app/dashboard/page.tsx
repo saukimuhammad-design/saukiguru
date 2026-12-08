@@ -144,7 +144,7 @@ export default function DashboardPage() {
         <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-xl">
+              <CardTitle as="h2" className="flex items-center gap-2 text-xl">
                 <Sparkles className="h-5 w-5 text-blue-700" />
                 Detail Pembelajaran
               </CardTitle>
@@ -160,12 +160,12 @@ export default function DashboardPage() {
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className="space-y-2">
-                    <Label>Mata Pelajaran *</Label>
+                    <Label htmlFor="subject">Mata Pelajaran *</Label>
                     <Select
                       value={formData.subject}
                       onValueChange={(v) => setFormData({ ...formData, subject: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="subject">
                         <SelectValue placeholder="Pilih mata pelajaran" />
                       </SelectTrigger>
                       <SelectContent>
@@ -179,12 +179,12 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Kelas *</Label>
+                    <Label htmlFor="grade">Kelas *</Label>
                     <Select
                       value={formData.grade}
                       onValueChange={(v) => setFormData({ ...formData, grade: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="grade">
                         <SelectValue placeholder="Pilih kelas" />
                       </SelectTrigger>
                       <SelectContent>
@@ -211,12 +211,12 @@ export default function DashboardPage() {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-2">
-                    <Label>Kurikulum</Label>
+                    <Label htmlFor="curriculum">Kurikulum</Label>
                     <Select
                       value={formData.curriculum}
                       onValueChange={(v) => setFormData({ ...formData, curriculum: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="curriculum">
                         <SelectValue placeholder="Pilih kurikulum" />
                       </SelectTrigger>
                       <SelectContent>
@@ -230,12 +230,12 @@ export default function DashboardPage() {
                   </div>
 
                   <div className="space-y-2">
-                    <Label>Semester</Label>
+                    <Label htmlFor="semester">Semester</Label>
                     <Select
                       value={formData.semester}
                       onValueChange={(v) => setFormData({ ...formData, semester: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="semester">
                         <SelectValue placeholder="Pilih semester" />
                       </SelectTrigger>
                       <SelectContent>
@@ -295,7 +295,7 @@ export default function DashboardPage() {
           <div className="space-y-6">
             <Card>
               <CardHeader className="pb-3">
-                <CardTitle className="text-base">Dokumen yang Bisa Dibuat</CardTitle>
+                <CardTitle as="h2" className="text-base">Dokumen yang Bisa Dibuat</CardTitle>
                 <CardDescription>21 dokumen dari satu input yang sama.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
@@ -329,7 +329,7 @@ export default function DashboardPage() {
 
             <Card>
               <CardHeader className="flex-row items-center justify-between space-y-0 pb-3">
-                <CardTitle className="text-base">Lesson Terbaru</CardTitle>
+                <CardTitle as="h2" className="text-base">Lesson Terbaru</CardTitle>
                 <Link
                   href="/dashboard/lessons"
                   className="text-xs font-semibold text-blue-700 hover:underline"

@@ -151,7 +151,7 @@ export default function ClassesPage() {
         {showForm && (
           <Card>
             <CardHeader>
-              <CardTitle className="text-lg">Kelas Baru</CardTitle>
+              <CardTitle as="h2" className="text-lg">Kelas Baru</CardTitle>
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSubmit} className="space-y-4">
@@ -173,12 +173,12 @@ export default function ClassesPage() {
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label>Jenjang / Kelas *</Label>
+                    <Label htmlFor="classGrade">Jenjang / Kelas *</Label>
                     <Select
                       value={form.grade}
                       onValueChange={(v) => setForm({ ...form, grade: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="classGrade">
                         <SelectValue placeholder="Pilih jenjang" />
                       </SelectTrigger>
                       <SelectContent>
@@ -194,12 +194,12 @@ export default function ClassesPage() {
 
                 <div className="grid gap-4 sm:grid-cols-3">
                   <div className="space-y-2">
-                    <Label>Mata Pelajaran</Label>
+                    <Label htmlFor="classSubject">Mata Pelajaran</Label>
                     <Select
                       value={form.subject}
                       onValueChange={(v) => setForm({ ...form, subject: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="classSubject">
                         <SelectValue placeholder="Pilih mapel" />
                       </SelectTrigger>
                       <SelectContent>
@@ -212,12 +212,12 @@ export default function ClassesPage() {
                     </Select>
                   </div>
                   <div className="space-y-2">
-                    <Label>Semester</Label>
+                    <Label htmlFor="classSemester">Semester</Label>
                     <Select
                       value={form.semester}
                       onValueChange={(v) => setForm({ ...form, semester: v })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="classSemester">
                         <SelectValue placeholder="Pilih semester" />
                       </SelectTrigger>
                       <SelectContent>

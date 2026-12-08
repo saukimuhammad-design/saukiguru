@@ -9,7 +9,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Email wajib diisi' }, { status: 400 })
     }
 
-    const supabase = createClient()
+    const supabase = await createClient()
     const appUrl = process.env.NEXT_PUBLIC_APP_URL || new URL(req.url).origin
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo: `${appUrl}/auth/callback?next=/auth/update-password`,

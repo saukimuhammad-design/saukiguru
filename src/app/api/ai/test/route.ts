@@ -13,7 +13,7 @@ const TestSchema = z.object({
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -52,7 +52,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: error.errors[0]?.message ?? 'Konfigurasi tidak valid' },
+        { error: error.issues[0]?.message ?? 'Konfigurasi tidak valid' },
         { status: 400 }
       )
     }

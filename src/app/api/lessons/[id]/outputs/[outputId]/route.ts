@@ -5,7 +5,7 @@ import { z } from 'zod'
 export const dynamic = 'force-dynamic'
 
 const UpdateSchema = z.object({
-  content: z.record(z.any()),
+  content: z.record(z.string(), z.any()),
 })
 
 export async function PATCH(
@@ -13,7 +13,7 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string; outputId: string }> }
 ) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()

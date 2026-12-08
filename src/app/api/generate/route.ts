@@ -134,7 +134,7 @@ function parseJsonContent(raw: string | null | undefined) {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -266,7 +266,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ output, content })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors[0]?.message ?? 'Data tidak valid' }, { status: 400 })
+      return NextResponse.json({ error: error.issues[0]?.message ?? 'Data tidak valid' }, { status: 400 })
     }
     console.error('Generation error:', error)
     return NextResponse.json(

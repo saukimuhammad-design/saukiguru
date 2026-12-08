@@ -5,7 +5,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config'
 const PROTECTED_PREFIXES = ['/dashboard']
 const AUTH_PAGES = ['/auth/login', '/auth/signup', '/auth/forgot-password']
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   // Jangan crash kalau env belum diisi: biarkan halaman tampil dan
   // tampilkan pesan setup dari halaman terkait.
   if (!isSupabaseConfigured) {

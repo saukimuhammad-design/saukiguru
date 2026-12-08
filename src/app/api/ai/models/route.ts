@@ -58,7 +58,7 @@ function extractModelIds(payload: unknown): string[] {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -118,7 +118,7 @@ export async function POST(req: NextRequest) {
   } catch (error) {
     if (error instanceof z.ZodError) {
       return NextResponse.json(
-        { error: error.errors[0]?.message ?? 'Konfigurasi tidak valid', models: [] },
+        { error: error.issues[0]?.message ?? 'Konfigurasi tidak valid', models: [] },
         { status: 400 }
       )
     }

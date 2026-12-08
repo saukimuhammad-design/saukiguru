@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
   }
 
   if (code || (tokenHash && type)) {
-    const supabase = createClient()
+    const supabase = await createClient()
     const { error } = code
       ? await supabase.auth.exchangeCodeForSession(code)
       : await supabase.auth.verifyOtp({

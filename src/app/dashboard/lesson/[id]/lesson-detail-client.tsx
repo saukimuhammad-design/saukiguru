@@ -65,8 +65,9 @@ const ICONS = {
   folder: Folder,
 } as const
 
-function outputIcon(icon: string | undefined) {
-  return (icon && ICONS[icon as keyof typeof ICONS]) || FileText
+function renderOutputIcon(icon: string | undefined, className: string) {
+  const Icon = (icon && ICONS[icon as keyof typeof ICONS]) || FileText
+  return <Icon className={className} />
 }
 
 function shortLabel(label: string | undefined): string {
@@ -113,7 +114,6 @@ export function LessonDetailClient({
   const activeGroup = OUTPUT_GROUPS.find((g) =>
     (g.values as readonly string[]).includes(activeOutput)
   )
-  const ActiveIcon = outputIcon(activeMeta?.icon)
 
   const totalCount = ALL_OUTPUT_TYPES.length
   const completedCount = ALL_OUTPUT_TYPES.filter((t) =>
@@ -237,7 +237,6 @@ export function LessonDetailClient({
                     <ul className="space-y-0.5">
                       {group.items.map((item) => {
                         const meta = ALL_OUTPUT_TYPES.find((t) => t.value === item.value)
-                        const Icon = outputIcon(meta?.icon)
                         const active = item.value === activeOutput
                         const saved = latestOutputs.get(item.value)
 
@@ -262,7 +261,7 @@ export function LessonDetailClient({
                                     : "border-slate-200 bg-white text-slate-500 group-hover:border-blue-200 group-hover:text-blue-700"
                                 )}
                               >
-                                <Icon className="h-3.5 w-3.5" />
+                                {renderOutputIcon(meta?.icon, "h-3.5 w-3.5")}
                               </span>
                               <span className="min-w-0 flex-1 truncate">
                                 {shortLabel(item.label)}
@@ -337,7 +336,7 @@ export function LessonDetailClient({
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex min-w-0 gap-3">
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700">
-                    <ActiveIcon className="h-5 w-5" />
+                    {renderOutputIcon(activeMeta?.icon, "h-5 w-5")}
                   </span>
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">

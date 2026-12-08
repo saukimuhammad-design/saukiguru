@@ -16,7 +16,7 @@ const LessonSchema = z.object({
 
 export async function GET(req: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -64,7 +64,7 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
-    const supabase = createClient()
+    const supabase = await createClient()
     const {
       data: { user },
     } = await supabase.auth.getUser()
@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ lesson }, { status: 201 })
   } catch (error) {
     if (error instanceof z.ZodError) {
-      return NextResponse.json({ error: error.errors[0]?.message ?? 'Data tidak valid' }, { status: 400 })
+      return NextResponse.json({ error: error.issues[0]?.message ?? 'Data tidak valid' }, { status: 400 })
     }
     return NextResponse.json(
       { error: error instanceof Error ? error.message : 'Gagal membuat lesson' },

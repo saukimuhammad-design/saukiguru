@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="GuruApp">
+  <rect width="64" height="64" rx="14" fill="#1d4ed8"/>
+  <path d="M32 15 11 24.5 32 34l17-7.7V40h4V24.5L32 15Z" fill="#ffffff"/>
+  <path d="M19 31.5V41c0 4.4 5.8 8 13 8s13-3.6 13-8v-9.5l-13 5.9-13-5.9Z" fill="#ffffff" opacity="0.92"/>
+</svg>

@@ -212,7 +212,7 @@ export default function SettingsPage() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
+              <CardTitle as="h2" className="flex items-center gap-2 text-base">
                 <KeyRound className="h-5 w-5 text-blue-700" />
                 Koneksi Layanan AI
               </CardTitle>
@@ -404,7 +404,7 @@ export default function SettingsPage() {
           <div className="space-y-4">
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Status</CardTitle>
+                <CardTitle as="h2" className="text-sm">Status</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-sm text-slate-600">
                 <p className="flex items-center gap-2">
@@ -426,7 +426,7 @@ export default function SettingsPage() {
 
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-sm">Tips</CardTitle>
+                <CardTitle as="h2" className="text-sm">Tips</CardTitle>
               </CardHeader>
               <CardContent className="space-y-2 text-xs text-slate-600">
                 <p>

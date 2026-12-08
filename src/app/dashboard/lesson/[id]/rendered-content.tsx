@@ -33,6 +33,10 @@ export function RenderedContent({ content, outputType }: { content: any; outputT
   }
 }
 
+function isHttpUrl(value: string) {
+  return /^https?:\/\//i.test(value.trim())
+}
+
 function RPPRenderer({ content }: { content: any }) {
   return (
     <div className="space-y-6">
@@ -82,7 +86,20 @@ function RPPRenderer({ content }: { content: any }) {
                   {m.resources && m.resources.length > 0 && (
                     <ul className="list-disc list-inside text-sm mt-2">
                       {m.resources.map((r: string, j: number) => (
-                        <li key={j}><a href={r} target="_blank" rel="noopener" className="text-primary underline">{r}</a></li>
+                        <li key={j}>
+                          {isHttpUrl(r) ? (
+                            <a
+                              href={r}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-block py-1 text-primary underline"
+                            >
+                              {r}
+                            </a>
+                          ) : (
+                            r
+                          )}
+                        </li>
                       ))}
                     </ul>
                   )}
@@ -147,7 +164,7 @@ function RPPRenderer({ content }: { content: any }) {
             {content.assessment.instrument && <div><span className="text-muted-foreground">Instrumen: </span>{content.assessment.instrument}</div>}
             {content.assessment.rubric && content.assessment.rubric.length > 0 && (
               <div className="mt-2">
-                <h5 className="font-medium mb-2">Rubrik:</h5>
+                <h4 className="font-medium mb-2">Rubrik:</h4>
                 <div className="overflow-x-auto">
                   <table className="w-full text-sm border">
                     <thead>
@@ -223,7 +240,7 @@ function SoalRenderer({ content }: { content: any }) {
               <CardContent className="space-y-3">
                 <p className="font-medium">{q.question}</p>
                 {q.options && q.options.length > 0 && (
-                  <ol className="list-lower-alpha list-inside space-y-1 ml-4">
+                  <ol className="list-[lower-alpha] list-inside space-y-1 ml-4">
                     {q.options.map((opt: string, j: number) => (
                       <li key={j} className={q.correctAnswer === String.fromCharCode(65+j) ? 'font-medium text-green-600' : ''}>
                         {opt} {q.correctAnswer === String.fromCharCode(65+j) && '✓'}
@@ -348,7 +365,7 @@ function RemedialRenderer({ content }: { content: any }) {
           <CardContent className="space-y-4">
             <div>
               <h4 className="font-medium mb-2">Tujuan:</h4>
-              <ul className="list-disc list-inset space-y-1">
+              <ul className="list-disc list-inside space-y-1">
                 {content.program.objectives.map((o: string, i: number) => <li key={i}>{o}</li>)}
               </ul>
             </div>
@@ -357,7 +374,7 @@ function RemedialRenderer({ content }: { content: any }) {
             {content.program.sessions && content.program.sessions.map((session: any, i: number) => (
               <div key={i} className="border-l-2 border-primary pl-4">
                 <h5 className="font-medium">Sesi {session.session}: {session.focus}</h5>
-                <ul className="list-disc list-inset space-y-1 mt-2">
+                <ul className="list-disc list-inside space-y-1 mt-2">
                   {session.activities.map((a: string, j: number) => <li key={j}>{a}</li>)}
                 </ul>
                 <p className="text-sm text-muted-foreground mt-1"><strong>Materi:</strong> {session.materials.join(', ')}</p>
@@ -366,7 +383,7 @@ function RemedialRenderer({ content }: { content: any }) {
             ))}
             <div>
               <h4 className="font-medium mb-2">Kriteria Sukses:</h4>
-              <ul className="list-disc list-inset space-y-1">
+              <ul className="list-disc list-inside space-y-1">
                 {content.program.successCriteria.map((c: string, i: number) => <li key={i}>{c}</li>)}
               </ul>
             </div>
@@ -386,7 +403,7 @@ function EnrichmentRenderer({ content }: { content: any }) {
           <CardContent className="space-y-4">
             <div>
               <h4 className="font-medium mb-2">Tujuan:</h4>
-              <ul className="list-disc list-inset space-y-1">
+              <ul className="list-disc list-inside space-y-1">
                 {content.program.objectives.map((o: string, i: number) => <li key={i}>{o}</li>)}
               </ul>
             </div>
@@ -398,7 +415,7 @@ function EnrichmentRenderer({ content }: { content: any }) {
                 <p className="text-sm text-muted-foreground mt-1">{act.description}</p>
                 <p className="text-sm text-muted-foreground mt-1"><strong>Produk:</strong> {act.product}</p>
                 {act.resources && act.resources.length > 0 && (
-                  <ul className="list-disc list-inset text-sm mt-1">
+                  <ul className="list-disc list-inside text-sm mt-1">
                     {act.resources.map((r: string, j: number) => <li key={j}>{r}</li>)}
                   </ul>
                 )}

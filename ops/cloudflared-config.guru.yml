@@ -1,0 +1,18 @@
+# Cloudflare Tunnel config untuk guru.sekolahkupunya.my.id
+# Simpan/ salin ke: %USERPROFILE%\.cloudflared\config.yml (atau pakai --config)
+#
+# Ganti:
+#   <TUNNEL-ID>  -> ID dari `cloudflared tunnel create guru-app`
+#   <USER>       -> nama user Windows Anda
+
+tunnel: <TUNNEL-ID>
+credentials-file: C:\Users\<USER>\.cloudflared\<TUNNEL-ID>.json
+
+ingress:
+  - hostname: guru.sekolahkupunya.my.id
+    service: http://localhost:3000
+    originRequest:
+      # Next.js/SSE bisa lama saat generate AI
+      noTLSVerify: false
+      connectTimeout: 30s
+  - service: http_status:404

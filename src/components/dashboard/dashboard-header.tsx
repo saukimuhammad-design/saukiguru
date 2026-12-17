@@ -1,9 +1,9 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
-import { Bell, ChevronDown, LogOut, Menu, Search, Settings } from "lucide-react"
+import { Bell, ChevronDown, Clock3, LogOut, Menu, Search, Settings } from "lucide-react"
 import type { DashboardUser } from "./types"
 
 export function DashboardHeader({
@@ -25,6 +25,26 @@ export function DashboardHeader({
 }) {
   const router = useRouter()
   const [open, setOpen] = useState(false)
+  const [now, setNow] = useState("")
+
+  useEffect(() => {
+    const tick = () => {
+      const d = new Date()
+      setNow(
+        d.toLocaleString("id-ID", {
+          weekday: "long",
+          day: "2-digit",
+          month: "long",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+        })
+      )
+    }
+    tick()
+    const id = window.setInterval(tick, 30_000)
+    return () => window.clearInterval(id)
+  }, [])
 
   const handleLogout = async () => {
     await fetch("/api/auth/logout", { method: "POST" })
@@ -33,7 +53,7 @@ export function DashboardHeader({
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#E6EBF5] bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-[#E6EBF5] bg-white/95 backdrop-blur print:hidden">
       <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <div className="flex min-w-0 items-center gap-3">
           <button
@@ -53,6 +73,13 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          {now && (
+            <div className="hidden items-center gap-2 rounded-xl border border-[#E6EBF5] bg-[#F8FAFF] px-3 py-2 text-xs font-medium text-slate-600 xl:flex">
+              <Clock3 className="h-3.5 w-3.5 text-[#0B46C8]" />
+              <span className="whitespace-nowrap">{now}</span>
+            </div>
+          )}
+
           {onSearchChange && (
             <form
               className="hidden md:block"

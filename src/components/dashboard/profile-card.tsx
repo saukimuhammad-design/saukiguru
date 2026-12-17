@@ -1,5 +1,9 @@
+"use client"
+
+import { useEffect, useState } from "react"
 import { Mail, School, UserRound } from "lucide-react"
 import { SCHOOL_NAME, SCHOOL_YEAR } from "@/lib/brand"
+import { loadSchoolProfile, type SchoolProfile, EMPTY_SCHOOL_PROFILE } from "@/lib/school-profile"
 import type { DashboardUser } from "./types"
 
 export function ProfileCard({
@@ -11,8 +15,18 @@ export function ProfileCard({
   lessonCount: number
   classCount: number
 }) {
-  // simple real progress: has name/email + has lesson + has class
-  const steps = [Boolean(user.email), lessonCount > 0, classCount > 0]
+  const [profile, setProfile] = useState<SchoolProfile>(EMPTY_SCHOOL_PROFILE)
+
+  useEffect(() => {
+    setProfile(loadSchoolProfile())
+  }, [])
+
+  const schoolName = profile.schoolName || SCHOOL_NAME
+  const academicYear = profile.academicYear || SCHOOL_YEAR
+  const teacherName = profile.teacherName || user.name
+
+  // simple real progress: has name/email + has lesson + has class + has school identity
+  const steps = [Boolean(user.email), lessonCount > 0, classCount > 0, Boolean(profile.schoolName || profile.teacherName)]
   const done = steps.filter(Boolean).length
   const progress = Math.round((done / steps.length) * 100)
 
@@ -24,7 +38,7 @@ export function ProfileCard({
           {user.initials}
         </div>
         <div className="min-w-0">
-          <p className="truncate text-[15px] font-bold text-[#0A2670]">{user.name}</p>
+          <p className="truncate text-[15px] font-bold text-[#0A2670]">{teacherName}</p>
           <p className="truncate text-xs text-slate-500">Guru</p>
         </div>
       </div>
@@ -36,11 +50,11 @@ export function ProfileCard({
         </div>
         <div className="flex items-start gap-2.5 text-slate-600">
           <School className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-          <span className="min-w-0">{SCHOOL_NAME}</span>
+          <span className="min-w-0">{schoolName}</span>
         </div>
         <div className="flex items-start gap-2.5 text-slate-600">
           <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-slate-400" />
-          <span className="min-w-0">{SCHOOL_YEAR}</span>
+          <span className="min-w-0">{academicYear}</span>
         </div>
       </div>
 
@@ -57,8 +71,8 @@ export function ProfileCard({
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-slate-500">
           {progress === 100
-            ? "Akun siap digunakan. Anda sudah punya lesson dan kelas."
-            : "Lengkapi dengan membuat lesson dan menambah kelas."}
+            ? "Akun siap digunakan. Identitas, lesson, dan kelas sudah terisi."
+            : "Lengkapi identitas sekolah/guru, buat lesson, dan tambah kelas."}
         </p>
       </div>
     </div>

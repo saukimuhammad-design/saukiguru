@@ -131,12 +131,12 @@ export function SidebarNav({
   return (
     <>
       {/* Desktop */}
-      <aside className="hidden w-[250px] shrink-0 border-r border-[#E6EBF5] bg-white lg:flex lg:flex-col">
+      <aside className="hidden w-[250px] shrink-0 border-r border-[#E6EBF5] bg-white lg:flex lg:flex-col print:hidden">
         {content}
       </aside>
 
       {/* Mobile drawer */}
-      <div className={cn("fixed inset-0 z-50 lg:hidden", mobileOpen ? "" : "pointer-events-none")}>
+      <div className={cn("fixed inset-0 z-50 lg:hidden print:hidden", mobileOpen ? "" : "pointer-events-none")}>
         <div
           className={cn(
             "absolute inset-0 bg-slate-900/35 transition-opacity",

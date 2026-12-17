@@ -84,26 +84,26 @@ export function WelcomeBanner({
             </div>
 
             {/* floating cards */}
-            <div className="absolute left-0 top-2 rounded-xl border border-white/25 bg-white/95 px-3.5 py-2.5 text-slate-800 shadow-lg backdrop-blur">
-              <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-blue-50 text-[#0B46C8]">
+            <div className="absolute left-0 top-3 w-[168px] rounded-xl border border-white/25 bg-white/95 px-3.5 py-3 text-slate-800 shadow-lg backdrop-blur">
+              <div className="flex items-start gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-blue-50 text-[#0B46C8]">
                   <BookOpen className="h-4 w-4" />
                 </span>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Lesson dibuat</p>
-                  <p className="text-lg font-bold leading-tight text-[#0A2670]">{lessonCount}</p>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Lesson dibuat</p>
+                  <p className="mt-1 text-2xl font-bold leading-none text-[#0A2670]">{lessonCount}</p>
                 </div>
               </div>
             </div>
 
-            <div className="absolute bottom-4 left-[28%] rounded-xl border border-white/25 bg-white/95 px-3.5 py-2.5 text-slate-800 shadow-lg backdrop-blur">
-              <div className="flex items-center gap-2">
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
+            <div className="absolute bottom-3 left-[34%] w-[160px] rounded-xl border border-white/25 bg-white/95 px-3.5 py-3 text-slate-800 shadow-lg backdrop-blur">
+              <div className="flex items-start gap-3">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600">
                   <School className="h-4 w-4" />
                 </span>
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">Kelas aktif</p>
-                  <p className="text-lg font-bold leading-tight text-[#0A2670]">{classCount}</p>
+                <div className="min-w-0">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-slate-500">Kelas aktif</p>
+                  <p className="mt-1 text-2xl font-bold leading-none text-[#0A2670]">{classCount}</p>
                 </div>
               </div>
             </div>

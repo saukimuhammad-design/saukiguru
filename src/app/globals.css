@@ -102,3 +102,36 @@
     min-height: 44px;
   }
 }
+
+/* Cetak rekap rapor ringkas dan rapi */
+@media print {
+  @page {
+    size: A4 landscape;
+    margin: 12mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+  }
+
+  .data-table {
+    min-width: 0 !important;
+    font-size: 10px !important;
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: 4px 6px !important;
+  }
+
+  .data-table th {
+    background: #f1f5f9 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .panel {
+    box-shadow: none !important;
+  }
+}

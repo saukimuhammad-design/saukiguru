@@ -89,9 +89,9 @@ export function StatCards({
                   <Icon className="h-5 w-5" />
                 </span>
               </div>
-              <div className="mt-3 flex items-center justify-between gap-2">
+              <div className="mt-3 space-y-1.5">
                 <Delta value={card.delta} />
-                <span className="text-[11px] text-slate-400">{card.note}</span>
+                <p className="text-[11px] leading-4 text-slate-400">{card.note}</p>
               </div>
             </div>
           )

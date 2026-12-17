@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useState } from "react"
-import { CheckCircle2, Eye, EyeOff, KeyRound, ListChecks, Loader2, Save, Trash2, Zap } from "lucide-react"
+import { Building2, CheckCircle2, Eye, EyeOff, KeyRound, ListChecks, Loader2, Save, Trash2, UserRound, Zap } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
@@ -11,6 +11,13 @@ import { Label } from "@/components/ui/label"
 import { toast } from "@/hooks/use-toast"
 import { AI_PROVIDERS, getAIProvider, normalizeAIConfig } from "@/lib/ai-providers"
 import { clearAIConfig, loadAIConfig, saveAIConfig } from "@/lib/ai-config"
+import {
+  EMPTY_SCHOOL_PROFILE,
+  clearSchoolProfile,
+  loadSchoolProfile,
+  saveSchoolProfile,
+  type SchoolProfile,
+} from "@/lib/school-profile"
 
 type TestResult = { ok: boolean; message: string } | null
 
@@ -29,6 +36,9 @@ export default function SettingsPage() {
   const [models, setModels] = useState<string[]>([])
   const [modelsError, setModelsError] = useState("")
   const [isDetecting, setIsDetecting] = useState(false)
+  const [profile, setProfile] = useState<SchoolProfile>(EMPTY_SCHOOL_PROFILE)
+  const [profileSaved, setProfileSaved] = useState(false)
+  const [isSavingProfile, setIsSavingProfile] = useState(false)
 
   useEffect(() => {
     const config = loadAIConfig()
@@ -45,6 +55,9 @@ export default function SettingsPage() {
         setModel(preset.model)
       }
     }
+    const storedProfile = loadSchoolProfile()
+    setProfile(storedProfile)
+    setProfileSaved(Object.values(storedProfile).some(Boolean))
     setReady(true)
   }, [])
 
@@ -190,6 +203,39 @@ export default function SettingsPage() {
     })
   }
 
+  const handleSaveProfile = () => {
+    setIsSavingProfile(true)
+    try {
+      const saved = saveSchoolProfile(profile)
+      setProfile(saved)
+      setProfileSaved(Object.values(saved).some(Boolean))
+      toast({
+        title: "Profil disimpan",
+        description: "Identitas guru/sekolah tersimpan di browser ini.",
+        variant: "success",
+      })
+    } catch {
+      toast({
+        title: "Gagal menyimpan profil",
+        description: "Browser menolak penyimpanan lokal.",
+        variant: "destructive",
+      })
+    } finally {
+      setIsSavingProfile(false)
+    }
+  }
+
+  const handleClearProfile = () => {
+    clearSchoolProfile()
+    setProfile(EMPTY_SCHOOL_PROFILE)
+    setProfileSaved(false)
+    toast({ title: "Profil dihapus", description: "Data identitas lokal dihapus.", variant: "success" })
+  }
+
+  const setProfileField = (key: keyof SchoolProfile, value: string) => {
+    setProfile((prev) => ({ ...prev, [key]: value }))
+  }
+
   if (!ready) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-[#F8FAFF]">
@@ -201,17 +247,72 @@ export default function SettingsPage() {
   return (
     <DashboardShell
       user={user}
-      title="Pengaturan AI"
-      subtitle="Hubungkan aplikasi ke layanan AI pilihan Anda."
+      title="Pengaturan"
+      subtitle="Atur identitas guru/sekolah dan koneksi layanan AI."
     >
       <div className="mx-auto w-full max-w-5xl space-y-5">
-        <div className="mb-5">
-          <h1 className="text-2xl font-bold text-slate-900">Pengaturan AI</h1>
+        <div className="mb-1">
+          <h1 className="text-2xl font-bold text-slate-900">Pengaturan</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
-            Hubungkan aplikasi ke layanan AI pilihan Anda. Semua penyedia yang kompatibel
-            dengan API OpenAI dapat digunakan, termasuk server model lokal.
+            Simpan identitas guru/sekolah untuk kebutuhan administrasi, dan atur koneksi AI untuk fitur generate.
           </p>
         </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle as="h2" className="flex items-center gap-2 text-base">
+              <Building2 className="h-5 w-5 text-blue-700" />
+              Identitas Guru & Sekolah
+            </CardTitle>
+            <CardDescription>
+              Data ini disimpan di browser ini (localStorage) sebagai langkah awal adaptasi administrasi. Belum mengubah database/auth.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="teacherName">Nama Guru</Label>
+                <Input id="teacherName" value={profile.teacherName} onChange={(e) => setProfileField("teacherName", e.target.value)} placeholder="Nama lengkap guru" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="teacherNip">NIP Guru (opsional)</Label>
+                <Input id="teacherNip" value={profile.teacherNip} onChange={(e) => setProfileField("teacherNip", e.target.value)} placeholder="NIP guru" />
+              </div>
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="schoolName">Nama Sekolah</Label>
+                <Input id="schoolName" value={profile.schoolName} onChange={(e) => setProfileField("schoolName", e.target.value)} placeholder="Contoh: SDN 1 Contoh" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="academicYear">Tahun Ajaran</Label>
+                <Input id="academicYear" value={profile.academicYear} onChange={(e) => setProfileField("academicYear", e.target.value)} placeholder="2025/2026" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="principalName">Nama Kepala Sekolah (opsional)</Label>
+                <Input id="principalName" value={profile.principalName} onChange={(e) => setProfileField("principalName", e.target.value)} placeholder="Nama kepala sekolah" />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="principalNip">NIP Kepala Sekolah (opsional)</Label>
+                <Input id="principalNip" value={profile.principalNip} onChange={(e) => setProfileField("principalNip", e.target.value)} placeholder="NIP kepala sekolah" />
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Button onClick={handleSaveProfile} disabled={isSavingProfile} className="gap-1.5">
+                {isSavingProfile ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+                Simpan Identitas
+              </Button>
+              {profileSaved ? (
+                <Button variant="ghost" onClick={handleClearProfile} className="gap-1.5 text-red-600 hover:bg-red-50 hover:text-red-700">
+                  <Trash2 className="h-4 w-4" />
+                  Hapus Identitas
+                </Button>
+              ) : null}
+              <span className="text-xs text-slate-500 inline-flex items-center gap-1.5">
+                <UserRound className="h-3.5 w-3.5" />
+                {profileSaved ? "Identitas lokal tersimpan" : "Belum ada identitas tersimpan"}
+              </span>
+            </div>
+          </CardContent>
+        </Card>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <Card>

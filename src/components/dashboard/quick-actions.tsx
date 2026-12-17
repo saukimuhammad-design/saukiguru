@@ -33,8 +33,8 @@ const ACTIONS = [
     ctaClass: "bg-[#6D3FD1] hover:bg-[#5b2fbf] text-white",
   },
   {
-    title: "Pengaturan AI",
-    description: "Atur provider, model, dan API key untuk fitur generate.",
+    title: "Pengaturan",
+    description: "Atur identitas guru/sekolah dan koneksi AI untuk generate.",
     href: "/dashboard/settings",
     cta: "Buka pengaturan",
     icon: Settings,

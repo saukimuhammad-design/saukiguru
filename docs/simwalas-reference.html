@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <meta content="V230" name="simwalas-ui-version">
+  <meta content="V15" name="simwalas-dashboard-version">
+  <meta content="V13" name="simwalas-laporan-version">
+  <meta content="V11-A4-WYSIWYG" name="simwalas-pemanggilan-version">
+  <title>SIMWALAS - Sistem Informasi Manajemen Wali Kelas (Reference)</title>
+  <!--
+    REFERENSI STRUKTUR (hasil export DevTools, bukan salinan aset/kode proprietary lengkap).
+    Sumber: C:\Users\MUHAMMAD SAUKI\Downloads\devtools_copy_ui_this_web_make_a_full_promnt.md
+    Gunakan hanya untuk pemetaan desain/flow ke guru-app (Next.js/Tailwind/Supabase).
+    Jangan menyalin asset proprietary mentah (CSS/JS/gambar/font vendor) ke project.
+
+    Body class/theme asli: body.simwalas-v15.theme-toska data-theme="toska"
+    Font terdeteksi: "Plus Jakarta Sans", sans-serif
+    Warna terdeteksi: background rgb(16, 27, 41) / #101B29, text rgb(242, 247, 255) / #F2F7FF
+    Layout terdeteksi: #main-app display:flex; aside#sidebar + main.main-content; topbar + section.page modules.
+  -->
+</head>
+<body class="simwalas-v15 theme-toska" data-theme="toska">
+  <!-- Main Application Containers (struktur asli) -->
+  <div id="splash-screen"></div>
+  <div id="auth-page"></div>
+  <div id="main-app">
+    <aside id="sidebar" class="sidebar">
+      <!-- Nav items terdeteksi (DevTools export):
+      Dashboard, Profil Guru, Profil Sekolah, Data Murid,
+      Absensi: Absensi Harian, Rekap Bulanan, Rekap Semesteran,
+      Piket, Denah Kelas, Organisasi Kelas, Jadwal Pelajaran, Guru Kelas,
+      Jurnal Pembelajaran, Penilaian Harian, Remedial & Pengayaan, Rekap Pembelajaran,
+      Sapras Kelas: Sarana, Prasarana, Keadaan Kelas,
+      Nilai Kompetensi: Kompetensi Spiritual, Kompetensi Sosial, Kriteria Murid,
+      Sanksi & Prestasi: Ringkasan Poin, Catat Pelanggaran, Catat Prestasi, Riwayat Poin, Rekap Kelas,
+      Bina & Komunikasi: Catatan Pembinaan, Riwayat Pemanggilan, Komunikasi Orang Tua,
+      Program Kelas, Leger Murid, Laporan Bulanan, Backup & Restore,
+      Info: Tentang Aplikasi, Kebijakan Privasi, Syarat & Ketentuan, Dukungan
+      -->
+    </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay hidden"></div>
+    <main class="main-content">
+      <header class="topbar"><!-- waktu + judul halaman --></header>
+      <div class="info-modal-overlay hidden"></div>
+      <section class="page page-dashboard-modern page-modernized active"><!-- Pusat Informasi Wali Kelas --></section>
+      <section class="page page-admin-modern"><!-- Dashboard Sekretaris / Absensi admin --></section>
+      <section class="page page-profile-modern page-modernized"><!-- Profil Guru --></section>
+      <section class="page page-profile-modern page-modernized"><!-- Profil Sekolah --></section>
+      <section class="page smart-data-page"><!-- Data Murid --></section>
+      <section class="page smart-data-page"><!-- Absensi Harian --></section>
+      <section class="page smart-data-page page-modernized"><!-- Rekap Semesteran --></section>
+      <section class="page smart-data-page"><!-- Rekap Bulanan --></section>
+      <section class="page page-modernized"><!-- Jadwal Piket --></section>
+      <section class="page page-modernized"><!-- Denah Kelas --></section>
+      <section class="page page-modernized"><!-- Organisasi Kelas --></section>
+      <section class="page page-modernized"><!-- Jadwal Pelajaran --></section>
+      <section class="page page-modernized"><!-- Sarana Kelas --></section>
+      <section class="page page-modernized"><!-- Prasarana Kelas --></section>
+      <section class="page page-modernized"><!-- Keadaan Kelas --></section>
+      <section class="page page-modernized"><!-- Kompetensi Spiritual --></section>
+      <section class="page page-modernized"><!-- Kompetensi Sosial --></section>
+      <section class="page page-modernized"><!-- Kriteria Murid --></section>
+      <section class="page page-modernized"><!-- Riwayat Pemanggilan --></section>
+      <section class="page pk-page"><!-- Catatan Pembinaan --></section>
+      <section class="page pk-page"><!-- Komunikasi Orang Tua --></section>
+      <section class="page pk-page"><!-- Surat Pemanggilan --></section>
+      <section class="page page-agenda-modern"><!-- Program Kelas --></section>
+      <section class="page page-leger-modern"><!-- Leger Murid --></section>
+      <section class="page page-guru-kelas"><!-- Jurnal Pembelajaran --></section>
+      <section class="page page-guru-kelas"><!-- Penilaian Harian --></section>
+      <section class="page page-guru-kelas"><!-- Remedial & Pengayaan --></section>
+      <section class="page page-guru-kelas"><!-- Rekap Pembelajaran --></section>
+      <section class="page page-poin-modern"><!-- Ringkasan Poin --></section>
+      <section class="page page-poin-modern"><!-- Catat Pelanggaran --></section>
+      <section class="page page-poin-modern"><!-- Catat Prestasi --></section>
+      <section class="page page-poin-modern"><!-- Riwayat Poin --></section>
+      <section class="page page-poin-modern"><!-- Rekap Poin Kelas --></section>
+      <section class="page page-modernized"><!-- Laporan Bulanan Cerdas --></section>
+      <section class="page page-backup-modern page-modernized"><!-- Backup & Restore --></section>
+      <section class="page page-about-modern"><!-- Tentang Aplikasi --></section>
+      <section class="page page-about-modern page-information-policy"><!-- Kebijakan Privasi --></section>
+      <section class="page page-about-modern page-information-policy"><!-- Syarat & Ketentuan --></section>
+      <section class="page page-donasi-modern"><!-- Dukungan --></section>
+      <footer class="app-footer"><!-- © 2026 - SIMWALAS | Versi 2.3.0 --></footer>
+    </main>
+  </div>
+
+  <!-- Modals -->
+  <div id="modal-cetak"></div>
+  <div id="modal-generate-piket"></div>
+  <div id="modal-sapras"></div>
+  <div id="modal-pemanggilan"></div>
+  <div id="modal-pemanggilan-detail"></div>
+  <div id="modal-cetak-pemanggilan"></div>
+  <div id="modal-change-password"></div>
+  <div id="modal-theme"></div>
+  <div id="modal-version-info"></div>
+  <div id="modal-update-app"></div>
+
+  <!-- Notifications & Tooltips -->
+  <div id="toast-container"></div>
+  <div id="sw-nav-tooltip"></div>
+  <div id="smart-dialog-root"></div>
+</body>
+</html>

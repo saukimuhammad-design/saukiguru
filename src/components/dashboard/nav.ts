@@ -1,6 +1,10 @@
 import type { LucideIcon } from "lucide-react"
 import {
+  BarChart3,
   BookOpen,
+  CalendarDays,
+  ClipboardCheck,
+  FileSpreadsheet,
   FileText,
   LayoutDashboard,
   School,
@@ -20,8 +24,13 @@ export type NavSection = {
   items: NavItem[]
 }
 
+/**
+ * Struktur menu mengacu ke kebutuhan administrasi wali kelas/guru (referensi SIMWALAS),
+ * tetapi hanya fitur yang nyata yang diberi tautan. Fitur belum ada ditandai "Segera hadir".
+ */
 export const NAV_SECTIONS: NavSection[] = [
   {
+    title: "Menu Utama",
     items: [
       {
         label: "Dashboard",
@@ -30,7 +39,7 @@ export const NAV_SECTIONS: NavSection[] = [
         match: (p) => p === "/dashboard",
       },
       {
-        label: "Lesson Saya",
+        label: "Lesson / Bahan Ajar",
         href: "/dashboard/lessons",
         icon: FileText,
         match: (p) => p.startsWith("/dashboard/lessons") || p.startsWith("/dashboard/lesson/"),
@@ -50,10 +59,13 @@ export const NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: "Segera hadir",
+    title: "Administrasi (Segera hadir)",
     items: [
-      { label: "Analisis", icon: BookOpen, soon: true },
-      { label: "Profil Guru", icon: Settings, soon: true },
+      { label: "Jadwal Pelajaran", icon: CalendarDays, soon: true },
+      { label: "Presensi Harian", icon: ClipboardCheck, soon: true },
+      { label: "Nilai & Asesmen", icon: BarChart3, soon: true },
+      { label: "Jurnal Mengajar", icon: BookOpen, soon: true },
+      { label: "Rapor & Leger", icon: FileSpreadsheet, soon: true },
     ],
   },
 ]

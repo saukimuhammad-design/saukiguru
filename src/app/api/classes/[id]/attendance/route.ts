@@ -51,7 +51,79 @@ export async function GET(
     if (!owned) return NextResponse.json({ error: 'Kelas tidak ditemukan' }, { status: 404 })
 
     const { searchParams } = new URL(req.url)
+    const month = searchParams.get('month')
+    const from = searchParams.get('from')
+    const to = searchParams.get('to')
     const date = searchParams.get('date') || new Date().toISOString().slice(0, 10)
+
+    // Rekap rentang/semester (opsional): ?from=YYYY-MM-DD&to=YYYY-MM-DD
+    if (from || to) {
+      const isDate = (v: string) => /^\d{4}-\d{2}-\d{2}$/.test(v)
+      if (!from || !to || !isDate(from) || !isDate(to)) {
+        return NextResponse.json({ error: 'Format rentang tidak valid (from/to YYYY-MM-DD)' }, { status: 400 })
+      }
+      if (from > to) {
+        return NextResponse.json({ error: 'Tanggal awal tidak boleh melebihi tanggal akhir' }, { status: 400 })
+      }
+
+      const { data, error } = await supabase
+        .from('attendance')
+        .select('student_id,status,date')
+        .eq('class_id', id)
+        .eq('user_id', user.id)
+        .gte('date', from)
+        .lte('date', to)
+
+      if (error) throw error
+
+      const recap: Record<string, { hadir: number; sakit: number; izin: number; alpa: number; total: number }> = {}
+      const dates = new Set<string>()
+      for (const row of (data ?? []) as Array<{ student_id: string; status: string; date: string }>) {
+        if (row.date) dates.add(row.date)
+        const cur = recap[row.student_id] ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0, total: 0 }
+        if (row.status === 'hadir' || row.status === 'sakit' || row.status === 'izin' || row.status === 'alpa') {
+          cur[row.status] += 1
+          cur.total += 1
+        }
+        recap[row.student_id] = cur
+      }
+
+      return NextResponse.json({ from, to, days: dates.size, recap })
+    }
+
+    // Rekap bulanan (opsional): ?month=YYYY-MM
+    if (month) {
+      if (!/^\d{4}-\d{2}$/.test(month)) {
+        return NextResponse.json({ error: 'Format bulan tidak valid (YYYY-MM)' }, { status: 400 })
+      }
+      const start = `${month}-01`
+      const [y, m] = month.split('-').map(Number)
+      const end = new Date(Date.UTC(y, m, 0)).toISOString().slice(0, 10) // last day of month
+
+      const { data, error } = await supabase
+        .from('attendance')
+        .select('student_id,status,date')
+        .eq('class_id', id)
+        .eq('user_id', user.id)
+        .gte('date', start)
+        .lte('date', end)
+
+      if (error) throw error
+
+      const recap: Record<string, { hadir: number; sakit: number; izin: number; alpa: number; total: number }> = {}
+      const dates = new Set<string>()
+      for (const row of (data ?? []) as Array<{ student_id: string; status: string; date: string }>) {
+        if (row.date) dates.add(row.date)
+        const cur = recap[row.student_id] ?? { hadir: 0, sakit: 0, izin: 0, alpa: 0, total: 0 }
+        if (row.status === 'hadir' || row.status === 'sakit' || row.status === 'izin' || row.status === 'alpa') {
+          cur[row.status] += 1
+          cur.total += 1
+        }
+        recap[row.student_id] = cur
+      }
+
+      return NextResponse.json({ month, start, end, days: dates.size, recap })
+    }
 
     const { data, error } = await supabase
       .from('attendance')

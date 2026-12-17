@@ -6,7 +6,7 @@ export function DashboardFooter() {
   const domain = "guru.sekolahkupunya.my.id"
 
   return (
-    <footer className="mt-auto border-t border-[#1a4fb8] bg-[#0B46C8] px-4 py-4 text-white sm:px-6">
+    <footer className="mt-auto border-t border-[#1a4fb8] bg-[#0B46C8] px-4 py-4 text-white sm:px-6 print:hidden">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-blue-100">
           <span className="inline-flex items-center gap-1.5">

@@ -31,14 +31,14 @@ import {
   Star,
   Trash2,
 } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import {
   ALL_OUTPUT_TYPES,
   OUTPUT_DESCRIPTIONS,
   OUTPUT_GROUPS,
   cn,
-  formatRelativeTime,
 } from "@/lib/utils"
 import { OutputRenderer } from "./output-renderer"
 import type { Lesson, LessonOutput, OutputType } from "./page"
@@ -108,6 +108,7 @@ export function LessonDetailClient({
   onCopy,
   generateError,
 }: LessonDetailClientProps) {
+  const user = useDashboardUser()
   const [query, setQuery] = useState("")
 
   const activeMeta = ALL_OUTPUT_TYPES.find((t) => t.value === activeOutput)
@@ -141,36 +142,23 @@ export function LessonDetailClient({
   }, [normalizedQuery])
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
-
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/dashboard/lessons"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100"
-              aria-label="Kembali ke daftar lesson"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
-                {lesson.topic}
-              </h1>
-              <p className="truncate text-xs text-slate-500 sm:text-sm">
-                {lesson.subject} • {lesson.grade}
-                {lesson.semester ? ` • ${lesson.semester}` : ""}
-                {lesson.academic_year ? ` • ${lesson.academic_year}` : ""}
-                {lesson.curriculum ? ` • ${lesson.curriculum.toUpperCase()}` : ""} •{" "}
-                {formatRelativeTime(lesson.created_at)}
-              </p>
-            </div>
-          </div>
-
+    <DashboardShell
+      user={user}
+      title={lesson.topic}
+      subtitle={[lesson.subject, lesson.grade, lesson.semester, lesson.academic_year, lesson.curriculum?.toUpperCase()].filter(Boolean).join(" • ")}
+    >
+      <div className="mx-auto w-full max-w-[1600px] space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/dashboard/lessons"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E6EBF5] bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Kembali ke Lesson Saya
+          </Link>
           <div className="flex items-center gap-2">
-            <span className="hidden items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-slate-600 sm:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-blue-700" />
+            <span className="hidden items-center gap-1.5 rounded-full border border-[#E6EBF5] bg-white px-2.5 py-1 text-[11px] font-semibold text-slate-600 sm:inline-flex">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0B46C8]" />
               {completedCount}/{totalCount} dokumen
             </span>
             <Button
@@ -189,9 +177,7 @@ export function LessonDetailClient({
             </Button>
           </div>
         </div>
-      </div>
 
-      <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">
         <div className="grid gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
             <div className="panel sticky top-4 flex max-h-[calc(100vh-2rem)] flex-col overflow-hidden">
@@ -402,7 +388,7 @@ export function LessonDetailClient({
             />
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

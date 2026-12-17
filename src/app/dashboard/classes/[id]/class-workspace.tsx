@@ -18,7 +18,8 @@ import {
   Users,
   X,
 } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -46,42 +47,29 @@ const TABS = [
 ] as const
 
 export function ClassWorkspace({ classData }: { classData: ClassDetail }) {
+  const user = useDashboardUser()
   const [tab, setTab] = useState<TabValue>("siswa")
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
-
-      <div className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex min-w-0 items-center gap-3">
-            <Link
-              href="/dashboard/classes"
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-lg border border-slate-200 text-slate-600 transition hover:bg-slate-100"
-              aria-label="Kembali ke Data Kelas"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </Link>
-            <div className="min-w-0">
-              <h1 className="truncate text-lg font-bold text-slate-900 sm:text-xl">
-                {classData.name}
-              </h1>
-              <p className="truncate text-xs text-slate-500 sm:text-sm">
-                {classData.grade}
-                {classData.subject ? ` • ${classData.subject}` : ""}
-                {classData.semester ? ` • ${classData.semester}` : ""}
-                {classData.academic_year ? ` • ${classData.academic_year}` : ""}
-              </p>
-            </div>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
+    <DashboardShell
+      user={user}
+      title={classData.name}
+      subtitle={[classData.grade, classData.subject, classData.semester, classData.academic_year].filter(Boolean).join(" • ") || "Workspace kelas"}
+    >
+      <div className="mx-auto w-full max-w-[1400px] space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/dashboard/classes"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#E6EBF5] bg-white px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Kembali ke Data Kelas
+          </Link>
+          <span className="inline-flex items-center gap-1 rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-[#0B46C8]">
             <Users className="h-3.5 w-3.5" />
             {classData.students.length} siswa
           </span>
         </div>
-      </div>
-
-      <main className="mx-auto w-full max-w-6xl px-4 py-5 sm:py-6">
         <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1">
           {TABS.map((item) => {
             const Icon = item.icon
@@ -110,8 +98,8 @@ export function ClassWorkspace({ classData }: { classData: ClassDetail }) {
         {tab === "presensi" && <AttendanceTab classData={classData} />}
         {tab === "jurnal" && <JournalsTab classData={classData} />}
         {tab === "rapor" && <ReportTab classData={classData} />}
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }
 

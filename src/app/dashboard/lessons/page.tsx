@@ -1,8 +1,8 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import {
   ArrowRight,
@@ -12,7 +12,8 @@ import {
   Search,
   Trash2,
 } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "@/hooks/use-toast"
@@ -32,11 +33,21 @@ const TYPE_LABEL = new Map<string, string>(
   ALL_OUTPUT_TYPES.map((t) => [t.value as string, t.label.split(" (")[0]])
 )
 
-export default function LessonsPage() {
+function LessonsPageContent() {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [searchInput, setSearchInput] = useState("")
-  const [search, setSearch] = useState("")
+  const searchParams = useSearchParams()
+  const user = useDashboardUser()
+  const qParam = searchParams.get("search") ?? ""
+  const [searchInput, setSearchInput] = useState(qParam)
+  const [search, setSearch] = useState(qParam)
+  const [prevQ, setPrevQ] = useState(qParam)
+
+  if (qParam !== prevQ) {
+    setPrevQ(qParam)
+    setSearchInput(qParam)
+    setSearch(qParam)
+  }
 
   const lessonsQuery = useQuery<{ lessons: LessonRow[]; total: number }>({
     queryKey: ["lessons", "all", search],
@@ -63,8 +74,8 @@ export default function LessonsPage() {
       if (!res.ok) throw new Error(json.error || "Gagal menghapus lesson")
     },
     onSuccess: () => {
-      toast({ title: "Dihapus", description: "Lesson berhasil dihapus.", variant: "success" })
       queryClient.invalidateQueries({ queryKey: ["lessons"] })
+      toast({ title: "Dihapus", description: "Lesson berhasil dihapus.", variant: "success" })
     },
     onError: (err: Error) =>
       toast({ title: "Gagal menghapus", description: err.message, variant: "destructive" }),
@@ -76,23 +87,30 @@ export default function LessonsPage() {
     }
   }
 
-  const lessons: LessonRow[] = lessonsQuery.data?.lessons ?? []
+  const lessons = lessonsQuery.data?.lessons ?? []
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
-
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <DashboardShell
+      user={user}
+      title="Lesson Saya"
+      subtitle={lessonsQuery.data ? `${lessonsQuery.data.total} lesson tersimpan` : "Daftar lesson yang pernah Anda buat."}
+      searchValue={searchInput}
+      onSearchChange={(v) => setSearchInput(v)}
+      onSearchSubmit={() => setSearch(searchInput.trim())}
+    >
+      <div className="mx-auto w-full max-w-[1400px] space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Perpustakaan</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Lesson Saya</h1>
+            <p className="text-sm font-semibold text-[#0B46C8]">Bank lesson</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0A2670] sm:text-3xl">
+              Lesson Saya
+            </h1>
             <p className="mt-1 text-sm text-slate-600">
-              {lessonsQuery.data ? `${lessonsQuery.data.total} lesson tersimpan` : "Memuat data..."}
+              Kelola lesson dan dokumen ajar yang sudah Anda buat.
             </p>
           </div>
           <Link href="/dashboard">
-            <Button className="gap-2">
+            <Button className="gap-2 bg-[#0B46C8] hover:bg-[#093aab]">
               <Plus className="h-4 w-4" />
               Buat Lesson Baru
             </Button>
@@ -104,18 +122,18 @@ export default function LessonsPage() {
             e.preventDefault()
             setSearch(searchInput.trim())
           }}
-          className="panel flex flex-col gap-2 p-3 sm:flex-row sm:items-center"
+          className="flex gap-2 md:hidden"
         >
           <div className="relative flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Cari topik atau mata pelajaran..."
-              className="pl-10"
+              className="bg-white pl-9"
             />
           </div>
-          <Button type="submit" variant="outline">
+          <Button type="submit" variant="outline" className="bg-white">
             Cari
           </Button>
           {search && (
@@ -123,14 +141,32 @@ export default function LessonsPage() {
               type="button"
               variant="ghost"
               onClick={() => {
-                setSearch("")
                 setSearchInput("")
+                setSearch("")
               }}
             >
               Reset
             </Button>
           )}
         </form>
+        {search && (
+          <div className="hidden items-center gap-2 md:flex">
+            <span className="text-sm text-slate-600">
+              Filter: <span className="font-semibold text-[#0A2670]">&quot;{search}&quot;</span>
+            </span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setSearchInput("")
+                setSearch("")
+              }}
+            >
+              Reset
+            </Button>
+          </div>
+        )}
 
         {lessonsQuery.isLoading ? (
           <div className="flex items-center justify-center py-20 text-slate-500">
@@ -162,7 +198,7 @@ export default function LessonsPage() {
             </p>
             {!search && (
               <Link href="/dashboard" className="mt-4 inline-block">
-                <Button className="gap-2">
+                <Button className="gap-2 bg-[#0B46C8] hover:bg-[#093aab]">
                   <Plus className="h-4 w-4" />
                   Buat Lesson Pertama
                 </Button>
@@ -227,7 +263,21 @@ export default function LessonsPage() {
             ))}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
+  )
+}
+
+export default function LessonsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-[#F8FAFF] text-slate-500">
+          <Loader2 className="h-6 w-6 animate-spin" />
+        </div>
+      }
+    >
+      <LessonsPageContent />
+    </Suspense>
   )
 }

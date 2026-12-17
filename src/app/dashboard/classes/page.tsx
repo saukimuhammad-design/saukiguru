@@ -13,7 +13,8 @@ import {
   Users,
   X,
 } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -59,6 +60,7 @@ const EMPTY_FORM = {
 export default function ClassesPage() {
   const router = useRouter()
   const queryClient = useQueryClient()
+  const user = useDashboardUser()
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState(EMPTY_FORM)
   const [error, setError] = useState("")
@@ -128,21 +130,19 @@ export default function ClassesPage() {
   const classes = classesQuery.data?.classes ?? []
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
-
-      <main className="mx-auto w-full max-w-6xl space-y-6 px-4 py-6 sm:py-8">
-        <div className="flex flex-wrap items-end justify-between gap-4">
+    <DashboardShell
+      user={user}
+      title="Data Kelas"
+      subtitle={classesQuery.data ? `${classesQuery.data.total} kelas terdaftar` : "Kelola kelas, siswa, nilai, presensi, dan jurnal mengajar."}
+    >
+      <div className="mx-auto w-full max-w-[1400px] space-y-5">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-700">Manajemen</p>
-            <h1 className="mt-1 text-2xl font-bold text-slate-900 sm:text-3xl">Data Kelas Saya</h1>
-            <p className="mt-1 text-sm text-slate-600">
-              {classesQuery.data
-                ? `${classesQuery.data.total} kelas • kelola siswa, nilai, presensi, dan jurnal`
-                : "Memuat data..."}
-            </p>
+            <p className="text-sm font-semibold text-[#0B46C8]">Manajemen kelas</p>
+            <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#0A2670] sm:text-3xl">Data Kelas Saya</h1>
+            <p className="mt-1 text-sm text-slate-600">Kelola kelas, siswa, nilai, presensi, dan jurnal mengajar.</p>
           </div>
-          <Button onClick={() => setShowForm((v) => !v)} className="gap-2">
+          <Button onClick={() => setShowForm((v) => !v)} className="gap-2 bg-[#0B46C8] hover:bg-[#093aab]">
             {showForm ? <X className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
             {showForm ? "Tutup" : "Tambah Kelas"}
           </Button>
@@ -356,7 +356,7 @@ export default function ClassesPage() {
             ))}
           </div>
         )}
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

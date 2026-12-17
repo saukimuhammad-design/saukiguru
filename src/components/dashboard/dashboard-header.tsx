@@ -4,7 +4,6 @@ import { useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { Bell, ChevronDown, LogOut, Menu, Search, Settings } from "lucide-react"
-import { cn } from "@/lib/utils"
 import type { DashboardUser } from "./types"
 
 export function DashboardHeader({
@@ -54,23 +53,25 @@ export function DashboardHeader({
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
-          <form
-            className="hidden md:block"
-            onSubmit={(e) => {
-              e.preventDefault()
-              onSearchSubmit?.()
-            }}
-          >
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <input
-                value={searchValue}
-                onChange={(e) => onSearchChange?.(e.target.value)}
-                placeholder="Cari lesson..."
-                className="h-10 w-[220px] rounded-xl border border-[#E6EBF5] bg-[#F8FAFF] pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#0B46C8] focus:ring-2 focus:ring-blue-100 lg:w-[280px]"
-              />
-            </div>
-          </form>
+          {onSearchChange && (
+            <form
+              className="hidden md:block"
+              onSubmit={(e) => {
+                e.preventDefault()
+                onSearchSubmit?.()
+              }}
+            >
+              <div className="relative">
+                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+                <input
+                  value={searchValue}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  placeholder="Cari lesson..."
+                  className="h-10 w-[220px] rounded-xl border border-[#E6EBF5] bg-[#F8FAFF] pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#0B46C8] focus:ring-2 focus:ring-blue-100 lg:w-[280px]"
+                />
+              </div>
+            </form>
+          )}
 
           <button
             type="button"
@@ -134,24 +135,26 @@ export function DashboardHeader({
       </div>
 
       {/* Mobile search */}
-      <div className="border-t border-[#E6EBF5] px-4 py-2.5 md:hidden">
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            onSearchSubmit?.()
-          }}
-        >
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              value={searchValue}
-              onChange={(e) => onSearchChange?.(e.target.value)}
-              placeholder="Cari lesson..."
-              className="h-10 w-full rounded-xl border border-[#E6EBF5] bg-[#F8FAFF] pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#0B46C8] focus:ring-2 focus:ring-blue-100"
-            />
-          </div>
-        </form>
-      </div>
+      {onSearchChange && (
+        <div className="border-t border-[#E6EBF5] px-4 py-2.5 md:hidden">
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              onSearchSubmit?.()
+            }}
+          >
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+              <input
+                value={searchValue}
+                onChange={(e) => onSearchChange(e.target.value)}
+                placeholder="Cari lesson..."
+                className="h-10 w-full rounded-xl border border-[#E6EBF5] bg-[#F8FAFF] pl-9 pr-3 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-[#0B46C8] focus:ring-2 focus:ring-blue-100"
+              />
+            </div>
+          </form>
+        </div>
+      )}
     </header>
   )
 }

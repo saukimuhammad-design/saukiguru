@@ -1,10 +1,10 @@
 "use client"
 
-import { useEffect, useMemo, useState } from "react"
+import { useMemo, useState } from "react"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { ArrowRight, BookOpen, Loader2, Plus, Sparkles } from "lucide-react"
+import { ArrowRight, Loader2, Plus, Sparkles } from "lucide-react"
 import { DashboardShell } from "@/components/dashboard/dashboard-shell"
 import { WelcomeBanner } from "@/components/dashboard/welcome-banner"
 import { QuickActions } from "@/components/dashboard/quick-actions"
@@ -26,7 +26,6 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { toast } from "@/hooks/use-toast"
-import { createClient } from "@/lib/supabase/client"
 import {
   ALL_OUTPUT_TYPES,
   CURRICULUM_OPTIONS,
@@ -34,10 +33,10 @@ import {
   OUTPUT_GROUPS,
   SEMESTER_OPTIONS,
   SUBJECT_OPTIONS,
-  formatRelativeTime,
   friendlyDbError,
 } from "@/lib/utils"
-import type { ClassSummary, DashboardUser, LessonSummary } from "@/components/dashboard/types"
+import type { ClassSummary, LessonSummary } from "@/components/dashboard/types"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 
 const INITIAL_FORM = {
   subject: "",
@@ -54,32 +53,7 @@ export default function DashboardPage() {
   const [formData, setFormData] = useState(INITIAL_FORM)
   const [error, setError] = useState("")
   const [search, setSearch] = useState("")
-  const [user, setUser] = useState<DashboardUser>({
-    name: "Guru",
-    email: "",
-    initials: "G",
-  })
-
-  useEffect(() => {
-    const supabase = createClient()
-    supabase.auth.getUser().then(({ data }) => {
-      const u = data.user
-      if (!u) return
-      const fullName =
-        (u.user_metadata?.full_name as string | undefined) ||
-        (u.user_metadata?.name as string | undefined) ||
-        u.email?.split("@")[0] ||
-        "Guru"
-      const name = fullName.trim() || "Guru"
-      const initials = name
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((p) => p[0]?.toUpperCase())
-        .join("") || "G"
-      setUser({ name, email: u.email ?? "", initials })
-    })
-  }, [])
+  const user = useDashboardUser()
 
   const lessonsQuery = useQuery<{ lessons: LessonSummary[]; total: number }>({
     queryKey: ["lessons", "dashboard"],
@@ -143,19 +117,9 @@ export default function DashboardPage() {
     createMutation.mutate(formData)
   }
 
-  const lessons = lessonsQuery.data?.lessons ?? []
+  const lessons = useMemo(() => lessonsQuery.data?.lessons ?? [], [lessonsQuery.data])
   const totalLessons = lessonsQuery.data?.total ?? 0
-  const classes = classesQuery.data?.classes ?? []
-
-  const filteredLessons = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    if (!q) return lessons.slice(0, 6)
-    return lessons
-      .filter((l: LessonSummary) =>
-        [l.topic, l.subject, l.grade].some((v) => v.toLowerCase().includes(q))
-      )
-      .slice(0, 6)
-  }, [lessons, search])
+  const classes = useMemo(() => classesQuery.data?.classes ?? [], [classesQuery.data])
 
   const stats = useMemo(() => {
     const totalDocs = lessons.reduce(
@@ -373,84 +337,6 @@ export default function DashboardPage() {
               </CardContent>
             </Card>
 
-            <Card className="border-[#E6EBF5] shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <CardTitle as="h2" className="text-lg text-[#0A2670]">Lesson Terbaru</CardTitle>
-                    <CardDescription>Daftar lesson yang baru Anda buat.</CardDescription>
-                  </div>
-                  <Link href="/dashboard/lessons" className="inline-flex items-center gap-1 text-sm font-semibold text-[#0B46C8] hover:underline">
-                    Lihat semua <ArrowRight className="h-4 w-4" />
-                  </Link>
-                </div>
-              </CardHeader>
-              <CardContent>
-                {lessonsQuery.isLoading ? (
-                  <div className="flex items-center justify-center py-10 text-slate-500">
-                    <Loader2 className="h-6 w-6 animate-spin" />
-                  </div>
-                ) : filteredLessons.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#d7deea] bg-[#F8FAFF] px-4 py-10 text-center">
-                    <div className="mx-auto mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-blue-50 text-[#0B46C8]">
-                      <BookOpen className="h-6 w-6" />
-                    </div>
-                    <p className="font-semibold text-[#0A2670]">
-                      {search ? "Tidak ada lesson yang cocok" : "Belum ada lesson"}
-                    </p>
-                    <p className="mt-1 text-sm text-slate-500">
-                      {search ? "Coba kata kunci lain." : "Buat lesson pertama lewat form di atas."}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="space-y-3">
-                    {filteredLessons.map((lesson: LessonSummary) => (
-                      <button
-                        key={lesson.id}
-                        type="button"
-                        onClick={() => router.push(`/dashboard/lesson/${lesson.id}`)}
-                        className="flex w-full items-start justify-between gap-3 rounded-xl border border-[#E6EBF5] bg-white px-4 py-3 text-left transition hover:border-[#bfd3ff] hover:bg-[#F8FAFF]"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-semibold text-[#0A2670]">{lesson.topic}</p>
-                          <p className="mt-0.5 truncate text-xs text-slate-500">
-                            {lesson.subject} • {lesson.grade}
-                            {lesson.curriculum ? ` • ${lesson.curriculum}` : ""}
-                          </p>
-                          <div className="mt-2 flex flex-wrap gap-1.5">
-                            {(lesson.lesson_outputs ?? []).slice(0, 4).map((o: { id: string; type: string }) => (
-                              <span key={o.id} className="rounded-full bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-[#0B46C8]">
-                                {o.type}
-                              </span>
-                            ))}
-                            {(lesson.lesson_outputs?.length ?? 0) > 4 && (
-                              <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-500">
-                                +{(lesson.lesson_outputs?.length ?? 0) - 4}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                        <div className="shrink-0 text-right">
-                          <span className="inline-flex items-center rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700">
-                            {lesson.lesson_outputs?.length ?? 0} dokumen
-                          </span>
-                          <p className="mt-2 text-[11px] text-slate-400">{formatRelativeTime(lesson.created_at)}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="space-y-5">
-            <ProfileCard user={user} lessonCount={stats.totalLessons} classCount={stats.totalClasses} />
-            <RecentLessonsCard lessons={lessons.slice(0, 5)} />
-            <div className="rounded-2xl border border-[#E6EBF5] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
-              <h3 className="text-sm font-bold text-[#0A2670]">Pengumuman</h3>
-              <p className="mt-2 text-sm text-slate-500">Belum ada pengumuman.</p>
-            </div>
           </div>
         </div>
 
@@ -482,3 +368,10 @@ export default function DashboardPage() {
     </DashboardShell>
   )
 }
+
+
+
+
+
+
+

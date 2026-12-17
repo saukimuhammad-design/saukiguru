@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react"
 import { CheckCircle2, Eye, EyeOff, KeyRound, ListChecks, Loader2, Save, Trash2, Zap } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -14,6 +15,7 @@ import { clearAIConfig, loadAIConfig, saveAIConfig } from "@/lib/ai-config"
 type TestResult = { ok: boolean; message: string } | null
 
 export default function SettingsPage() {
+  const user = useDashboardUser()
   const [ready, setReady] = useState(false)
   const [provider, setProvider] = useState("openai")
   const [baseUrl, setBaseUrl] = useState("")
@@ -190,17 +192,19 @@ export default function SettingsPage() {
 
   if (!ready) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFF]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#0B46C8]" />
       </div>
     )
   }
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <AppHeader />
-
-      <main className="mx-auto w-full max-w-5xl px-4 py-6">
+    <DashboardShell
+      user={user}
+      title="Pengaturan AI"
+      subtitle="Hubungkan aplikasi ke layanan AI pilihan Anda."
+    >
+      <div className="mx-auto w-full max-w-5xl space-y-5">
         <div className="mb-5">
           <h1 className="text-2xl font-bold text-slate-900">Pengaturan AI</h1>
           <p className="mt-1 max-w-2xl text-sm text-slate-600">
@@ -445,7 +449,7 @@ export default function SettingsPage() {
             </Card>
           </div>
         </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   )
 }

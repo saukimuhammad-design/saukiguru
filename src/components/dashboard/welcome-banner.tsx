@@ -1,5 +1,6 @@
 "use client"
 
+import Link from "next/link"
 import { BookOpen, Plus, School, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -43,13 +44,13 @@ export function WelcomeBanner({
               <Plus className="h-4 w-4" />
               Buat Bahan Ajar
             </Button>
-            <a
+            <Link
               href="/dashboard/classes"
               className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/25 bg-white/5 px-5 text-sm font-semibold text-white transition hover:bg-white/10"
             >
               <School className="h-4 w-4" />
               Data Kelas
-            </a>
+            </Link>
           </div>
         </div>
 

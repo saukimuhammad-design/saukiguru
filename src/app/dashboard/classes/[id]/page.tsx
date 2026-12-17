@@ -4,7 +4,8 @@ import { useParams, useRouter } from "next/navigation"
 import { useQuery } from "@tanstack/react-query"
 import Link from "next/link"
 import { ArrowLeft, Loader2 } from "lucide-react"
-import { AppHeader } from "@/components/app-header"
+import { DashboardShell } from "@/components/dashboard/dashboard-shell"
+import { useDashboardUser } from "@/components/dashboard/use-dashboard-user"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { friendlyDbError } from "@/lib/utils"
@@ -35,6 +36,7 @@ export default function ClassDetailPage() {
   const params = useParams()
   const router = useRouter()
   const classId = params.id as string
+  const user = useDashboardUser()
 
   const classQuery = useQuery<{ class: ClassDetail }>({
     queryKey: ["class", classId],
@@ -55,16 +57,15 @@ export default function ClassDetailPage() {
 
   if (classQuery.isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-700" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFF]">
+        <Loader2 className="h-8 w-8 animate-spin text-[#0B46C8]" />
       </div>
     )
   }
 
   if (classQuery.isError || !classQuery.data) {
     return (
-      <div className="min-h-screen bg-slate-50">
-        <AppHeader />
+      <DashboardShell user={user} title="Data Kelas" subtitle="Kelas tidak ditemukan">
         <div className="flex items-center justify-center px-4 py-20">
           <Card className="w-full max-w-md">
             <CardContent className="py-10 text-center">
@@ -73,7 +74,7 @@ export default function ClassDetailPage() {
                   ? classQuery.error.message
                   : "Kelas tidak ditemukan"}
               </p>
-              <Button asChild>
+              <Button asChild className="bg-[#0B46C8] hover:bg-[#093aab]">
                 <Link href="/dashboard/classes">
                   <ArrowLeft className="mr-2 h-4 w-4" />
                   Kembali ke Data Kelas
@@ -82,7 +83,7 @@ export default function ClassDetailPage() {
             </CardContent>
           </Card>
         </div>
-      </div>
+      </DashboardShell>
     )
   }
 

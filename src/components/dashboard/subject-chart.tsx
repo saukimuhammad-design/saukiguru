@@ -28,14 +28,20 @@ export function SubjectChart({ lessons }: { lessons: LessonSummary[] }) {
   const stroke = 26
   const circ = 2 * Math.PI * r
 
-  let offset = 0
-  const segments = data.map((d, i) => {
-    const frac = d.value / total
-    const dash = frac * circ
-    const seg = { ...d, color: COLORS[i % COLORS.length], dash, offset, pct: Math.round(frac * 100) }
-    offset += dash
-    return seg
-  })
+  const segments = useMemo(() => {
+    const fracs = data.map((d) => (total > 0 ? d.value / total : 0))
+    return data.map((d, i) => {
+      const dash = fracs[i] * circ
+      const offset = fracs.slice(0, i).reduce((sum, f) => sum + f * circ, 0)
+      return {
+        ...d,
+        color: COLORS[i % COLORS.length],
+        dash,
+        offset,
+        pct: Math.round(fracs[i] * 100),
+      }
+    })
+  }, [data, total, circ])
 
   return (
     <div className="rounded-2xl border border-[#E6EBF5] bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">

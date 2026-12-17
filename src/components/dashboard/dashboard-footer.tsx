@@ -1,4 +1,4 @@
-import { Globe, Mail, MapPin } from "lucide-react"
+import { Globe, MapPin } from "lucide-react"
 import { APP_NAME, SCHOOL_NAME } from "@/lib/brand"
 
 export function DashboardFooter() {
@@ -19,7 +19,7 @@ export function DashboardFooter() {
           </span>
         </div>
         <p className="text-xs text-blue-100">
-          © {year} {APP_NAME}. Hak cipta dilindungi.
+          &copy; {year} {APP_NAME}. Hak cipta dilindungi.
         </p>
       </div>
     </footer>

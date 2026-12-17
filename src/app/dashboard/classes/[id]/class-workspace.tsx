@@ -998,7 +998,7 @@ function JournalsTab({ classData }: { classData: ClassDetail }) {
       toast({ title: "Gagal menghapus", description: err.message, variant: "destructive" }),
   })
 
-  const journals = journalsQuery.data?.journals ?? []
+  const journals: JournalRow[] = journalsQuery.data?.journals ?? []
   const availableMonths = useMemo(() => {
     const set = new Set<string>()
     for (const j of journals) if (j.date) set.add(j.date.slice(0, 7))

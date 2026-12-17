@@ -158,7 +158,7 @@ export default function LessonsPage() {
             <p className="mx-auto mt-1 max-w-sm text-sm text-slate-600">
               {search
                 ? `Tidak ditemukan lesson dengan kata kunci "${search}".`
-                : "Buat lesson pertama Anda dan generate RPP dalam hitungan menit."}
+                : "Buat lesson pertama, lalu generate RPP atau modul ajar dari data yang Anda isi."}
             </p>
             {!search && (
               <Link href="/dashboard" className="mt-4 inline-block">

@@ -69,7 +69,7 @@ export default function LoginPage() {
           <div>
             <h1 className="text-2xl font-bold text-slate-900">Masuk ke {APP_NAME}</h1>
             <p className="mt-1 text-sm text-slate-600">
-              Mulai membuat bahan ajar dalam hitungan menit.
+              Masuk untuk membuat dan mengelola perangkat ajar Anda.
             </p>
           </div>
         </div>

@@ -4,26 +4,35 @@
 
 @layer base {
   :root {
-    --background: 210 40% 98%;        /* slate-50 */
-    --foreground: 217 33% 17%;        /* slate-800 */
+    --background: 225 100% 99%;       /* #F8FAFF */
+    --foreground: 221 84% 24%;        /* #0A2670 */
     --card: 0 0% 100%;
-    --card-foreground: 217 33% 17%;
+    --card-foreground: 221 84% 24%;
     --popover: 0 0% 100%;
-    --popover-foreground: 217 33% 17%;
-    --primary: 224 76% 48%;           /* blue-700 */
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96%;
-    --secondary-foreground: 217 33% 17%;
-    --muted: 210 40% 96%;
-    --muted-foreground: 215 16% 47%;  /* slate-500 */
-    --accent: 214 95% 93%;            /* blue-100 */
-    --accent-foreground: 224 76% 40%;
-    --destructive: 0 72% 51%;         /* red-600 */
+    --popover-foreground: 221 84% 24%;
+    --primary: 221 89% 41%;           /* #0B46C8 */
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 33% 97%;
+    --secondary-foreground: 221 84% 24%;
+    --muted: 220 33% 97%;
+    --muted-foreground: 218 16% 46%;
+    --accent: 220 60% 96%;
+    --accent-foreground: 221 89% 41%;
+    --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 32% 91%;            /* slate-200 */
-    --input: 213 27% 84%;             /* slate-300 */
-    --ring: 224 76% 48%;
+    --border: 223 38% 93%;            /* #E6EBF5 */
+    --input: 223 28% 86%;
+    --ring: 221 89% 41%;
     --radius: 0.75rem;
+
+    /* brand accents */
+    --brand: #0B46C8;
+    --brand-navy: #0A2670;
+    --brand-soft: #F8FAFF;
+    --brand-green: #16A34A;
+    --brand-purple: #6D3FD1;
+    --brand-orange: #F7870F;
+    --brand-border: #E6EBF5;
   }
 }
 

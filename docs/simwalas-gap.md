@@ -47,7 +47,7 @@ Sumber referensi desain/flow: `docs/simwalas-reference.html` (HTML SIMWALAS v2.3
 
 ## Rencana implementasi per tahap (status)
 - **Tahap 1 (selesai di kode): Rapor/Leger/Cetak** — kop identitas sekolah/guru dari localStorage + tanda tangan + CSS cetak A4 landscape + tombol cetak di workspace kelas.
-- **Tahap 2 (selesai di kode): Presensi** — status simpan per tanggal, tombol "Hadir Semua", rekap bulanan otomatis (`?month=YYYY-MM`) + rekap periode/semester (`?from=&to=`) tanpa ubah schema DB.
+- **Tahap 2 (selesai di kode): Presensi** — status simpan per tanggal, tombol "Hadir Semua", rekap bulanan otomatis (`?month=YYYY-MM`) + rekap periode/semester (`?from=&to=`) tanpa ubah schema DB; mode cetak rekap presensi (kop/tanda tangan, kontrol input disembunyikan saat print).
 - **Tahap 3 (selesai di kode): Jurnal Mengajar** — filter bulan + pencarian + ringkasan total/bulan ini/ditampilkan.
 - **Tahap 4 (selesai di kode): Nilai/Asesmen** — ringkasan kelas (siswa dinilai, rata-rata kelas, nilai terisi/kosong) + pencarian siswa.
 - **Fondasi adaptasi SIMWALAS (selesai di kode):** referensi struktur DevTools, nav dikelompokkan, jam/tanggal topbar, identitas guru/sekolah lokal (localStorage), quick action pengaturan.

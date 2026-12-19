@@ -8,15 +8,17 @@ import {
 } from "@/lib/school-profile"
 
 /**
- * Kop surat/cetak untuk rekap rapor.
+ * Kop surat/cetak untuk rekap administrasi kelas.
  * Hanya tampil saat print; mengambil identitas dari localStorage (fallback ke data kelas).
  */
 export function PrintLetterhead({
+  title = "Rekap Nilai Rapor",
   className,
   schoolNameFallback,
   academicYearFallback,
   teacherNameFallback,
 }: {
+  title?: string
   className: string
   schoolNameFallback?: string | null
   academicYearFallback?: string | null
@@ -38,7 +40,7 @@ export function PrintLetterhead({
         {schoolName}
       </p>
       <p className="mt-1 text-[10px] text-slate-600">
-        Rekap Nilai Rapor • {className} • Tahun Ajaran {academicYear}
+        {title} • {className} • Tahun Ajaran {academicYear}
       </p>
       <p className="mt-1 text-[10px] text-slate-600">Wali Kelas: {teacherName}</p>
     </div>

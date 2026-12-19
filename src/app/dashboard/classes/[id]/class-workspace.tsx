@@ -73,7 +73,7 @@ export function ClassWorkspace({ classData }: { classData: ClassDetail }) {
               <Users className="h-3.5 w-3.5" />
               {classData.students.length} siswa
             </span>
-            {tab === "rapor" && (
+            {(tab === "rapor" || tab === "presensi") && (
               <Button type="button" variant="outline" onClick={() => window.print()} className="gap-2">
                 <Printer className="h-4 w-4" />
                 Cetak
@@ -700,7 +700,14 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
+      <PrintLetterhead
+        title={`Rekap Presensi • ${month}`}
+        className={classData.name}
+        schoolNameFallback={classData.school_name}
+        academicYearFallback={classData.academic_year}
+        teacherNameFallback={classData.homeroom}
+      />
+      <div className="flex flex-wrap items-end justify-between gap-3 print:hidden">
         <div className="space-y-1.5">
           <Label htmlFor="attendanceDate">Tanggal Presensi</Label>
           <div className="flex flex-wrap items-center gap-2">
@@ -734,7 +741,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 print:hidden">
         {counts.map((status) => (
           <div key={status.value} className={cn("rounded-xl border px-3 py-2 text-center", status.color)}>
             <div className="text-xl font-bold">{status.count}</div>
@@ -743,7 +750,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
         ))}
       </div>
 
-      <Card>
+      <Card className="print:hidden">
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="data-table">
@@ -791,7 +798,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="print:shadow-none">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -800,7 +807,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
                 Ringkasan bulan {month}{monthlyRecapQuery.data?.days ? ` • ${monthlyRecapQuery.data.days} hari tercatat` : ""}.
               </p>
             </div>
-            {monthlyRecapQuery.isFetching && <span className="text-xs text-slate-500">Memperbarui...</span>}
+            {monthlyRecapQuery.isFetching && <span className="text-xs text-slate-500 print:hidden">Memperbarui...</span>}
           </div>
         </CardHeader>
         <CardContent className="p-0">
@@ -844,7 +851,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="print:shadow-none">
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -854,7 +861,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
                 {rangeRecapQuery.data?.days ? ` • ${rangeRecapQuery.data.days} hari tercatat` : ""}
               </p>
             </div>
-            <div className="flex flex-wrap items-end gap-2">
+            <div className="flex flex-wrap items-end gap-2 print:hidden">
               <div className="space-y-1">
                 <Label htmlFor="rangeFrom" className="text-[11px]">Dari</Label>
                 <Input id="rangeFrom" type="date" value={rangeFrom} onChange={(e) => setRangeFrom(e.target.value)} className="h-9 w-auto" />
@@ -866,6 +873,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
               {rangeRecapQuery.isFetching && <span className="pb-2 text-xs text-slate-500">Memperbarui...</span>}
             </div>
           </div>
+          <p className="hidden text-[10px] text-slate-600 print:block">Periode: {rangeFrom} s/d {rangeTo}</p>
         </CardHeader>
         <CardContent className="p-0">
           {rangeFrom > rangeTo ? (
@@ -913,6 +921,7 @@ function AttendanceTab({ classData }: { classData: ClassDetail }) {
       <p className="text-xs text-slate-500 print:hidden">
         Pilih tanggal, atur status per siswa, lalu klik <span className="font-medium">Simpan Presensi</span>. Rekap bulanan dan rekap periode dihitung otomatis dari data presensi yang tersimpan.
       </p>
+      <PrintSignature teacherNameFallback={classData.homeroom} />
     </div>
   )
 }
